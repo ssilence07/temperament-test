@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Темперамент тест</title>
+<meta name="description" content="Асуултад хариулж өөрийн темперамент (сангвиник, холерик, флегматик, меланхолик)-ийг мэд.">
+<style>
+:root{--bg:#f8fafc;--card:#fff;--fg:#0f172a;--mut:#64748b;--line:#e2e8f0;--acc:#2563eb;--acc2:#dbeafe;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1220;--card:#111b30;--fg:#f1f5f9;--mut:#94a3b8;--line:#1e293b;--acc:#38bdf8;--acc2:#12304a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+main{width:100%;max-width:640px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px}
+h1{font-size:26px;margin:0 0 8px}h2{font-size:21px;line-height:1.4;margin:18px 0 20px}
+p{color:var(--mut);line-height:1.6;margin:0 0 16px}
+.btn{display:block;width:100%;text-align:left;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px;font-size:16px;cursor:pointer}
+.btn:hover{border-color:var(--acc);background:var(--acc2)}
+.start{background:var(--acc);color:#fff;border:0;text-align:center;font-weight:600}
+.start:hover{background:var(--acc);opacity:.9}
+.prog{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.prog div{height:100%;width:0;background:var(--acc);transition:width .3s}
+.row{margin:14px 0}.row b{display:flex;justify-content:space-between;font-size:15px;margin-bottom:6px}
+.bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);border-radius:5px}
+.note{font-size:13px;margin-top:20px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<main>
+ <section id="intro">
+  <h1>🧠 Темперамент тест</h1>
+  <p>20 богино өгүүлбэрт хариулаад сангвиник, холерик, флегматик, меланхолик гэсэн 4 төрлөөс аль нь танд хамгийн их тохирохыг хараарай. Ойролцоогоор 3 минут болно.</p>
+  <button class="btn start" id="go">Эхлэх</button>
+ </section>
+ <section id="quiz" class="hide">
+  <div class="prog"><div id="pb"></div></div>
+  <p id="cnt" style="margin-top:10px"></p>
+  <h2 id="q"></h2>
+  <div id="ans"></div>
+ </section>
+ <section id="res" class="hide">
+  <p>Таны үр дүн</p>
+  <h1 id="top"></h1>
+  <p id="desc"></p>
+  <div id="bars"></div>
+  <button class="btn start" id="again" style="margin-top:20px">Дахин өгөх</button>
+  <p class="note">Темпераментын 4 төрөл нь эртний уламжлалт ойлголт бөгөөд энэ тест нь зөвхөн сонирхол, өөрийгөө танин мэдэхэд зориулагдсан. Шинжлэх ухааны оношилгоо биш.</p>
+ </section>
+</main>
+<script>
+var T=[
+{n:"Сангвиник",d:"Нээлттэй, эрч хүчтэй, нийтэч. Шинэ зүйлд хурдан дасна, харин нэг ажлыг удаан үргэлжлүүлэх тэвчээр дутаж болно.",q:["Шинэ хүмүүстэй хурдан танилцаж, яриа хөөрөө өрнүүлдэг.","Сэтгэл хөдлөл минь хурдан өөрчлөгдөж, ихэвчлэн хөгжилтэй байдаг.","Олон хүнтэй газар өөрийгөө эрч хүчтэй мэдэрдэг.","Шинэ зүйл туршихдаа дуртай, нэг ажлаас хурдан залхдаг.","Бусдыг инээлгэж, уур амьсгалыг сайхан болгодог."]},
+{n:"Холерик",d:"Шийдэмгий, зорилготой, удирдагч шинжтэй. Хурдан ажилладаг ч тэвчээргүй, ууртай болох тохиолдол бий.",q:["Зорилгоо тодорхойлж, түүндээ хүрэхийн тулд шийдэмгий ажилладаг.","Хүмүүсийг удирч, шийдвэр гаргахдаа эвтэйхэн байдаг.","Саад тотгор гарвал бухимдаж, хурдан уурладаг.","Удаан хүлээх, хэт нарийн тайлбарыг тэвчихгүй.","Өрсөлдөөнд дуртай, ялахыг хүсдэг."]},
+{n:"Флегматик",d:"Тайван, тогтвортой, найдвартай. Эв найртай орчинд сайн ажилладаг ч өөрчлөлтөд удаан дасна.",q:["Хүнд нөхцөлд ч тайван байж чаддаг.","Шийдвэр гаргахдаа яарахгүй, удаан бодно.","Тогтсон дэглэм, тогтвортой амьдралд дуртай.","Зөрчилдөөнөөс зайлсхийж, эвийг эрхэмлэнэ.","Сэтгэл хөдлөлөө гаднаа бага үзүүлдэг."]},
+{n:"Меланхолик",d:"Нягт нямбай, гүнзгий сэтгэдэг, мэдрэмтгий. Өндөр шаардлага тавьдаг тул өөрийгөө хэт шүүмжилж болно.",q:["Дэлгэрэнгүйг анхаарч, ажлаа төгс хийхийг хүсдэг.","Ганцаараа тусдаа цагийг өнгөрүүлэх хэрэгтэй болдог.","Алдаа гаргасан бол удаан бодож зовдог.","Бусдын үгийг гүнзгий мэдэрч, мэдрэмтгий байдаг.","Ажлаа эхлэхээсээ өмнө сайтар төлөвлөнө."]}];
+var O=["Огт биш","Бага зэрэг","Нэлээд тийм","Яг л би"],Q=[],sc,i;
+for(var k=0;k<5;k++)for(var g=0;g<4;g++)Q.push({g:g,t:T[g].q[k]});
+function $(x){return document.getElementById(x)}
+function show(id){["intro","quiz","res"].forEach(function(s){$(s).classList.toggle("hide",s!==id)})}
+function start(){sc=[0,0,0,0];i=0;show("quiz");ask()}
+function ask(){$("q").textContent=Q[i].t;$("cnt").textContent="Асуулт "+(i+1)+" / "+Q.length;$("pb").style.width=(i/Q.length*100)+"%";
+ $("ans").innerHTML="";O.forEach(function(o,v){var b=document.createElement("button");b.className="btn";b.textContent=o;b.onclick=function(){sc[Q[i].g]+=v;i++;i<Q.length?ask():done()};$("ans").appendChild(b)})}
+function done(){var r=T.map(function(t,k){return{n:t.n,d:t.d,p:Math.round(sc[k]/15*100)}}).sort(function(a,b){return b.p-a.p});
+ $("top").textContent=r[0].n;$("desc").textContent=r[0].d+(r[1].p>=r[0].p-8?" Таны хоёрдогч төрөл «"+r[1].n+"» нь маш ойр байна, тиймээс та хосолсон шинжтэй.":"");
+ $("bars").innerHTML=r.map(function(x){return '<div class="row"><b><span>'+x.n+'</span><span>'+x.p+'%</span></b><div class="bar"><i style="width:'+x.p+'%"></i></div></div>'}).join("");show("res")}
+$("go").onclick=start;$("again").onclick=start;
+</script>
+</body>
+</html>
