@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html lang="mn" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Айзенкийн Темперамент Тодорхойлох Тест (EPI - 57 Асуулт)</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter (supports Cyrillic cleanly) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Custom transitions & subtle animations */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-card {
+      animation: fadeSlideUp 0.25s ease-out forwards;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased min-h-screen flex flex-col transition-colors duration-200">
+
+  <!-- Toast Notification (Replaces alert) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-4 opacity-0">
+    <div id="toast-inner" class="flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg bg-slate-900 text-white dark:bg-slate-800 border border-slate-700 text-sm font-medium">
+      <span id="toast-icon">ℹ️</span>
+      <span id="toast-message">Мэдэгдэл</span>
+    </div>
+  </div>
+
+  <!-- Top Navigation / Header -->
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-white/80 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center text-white font-bold shadow-sm shadow-indigo-500/30">
+          EPI
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-bold tracking-tight leading-tight">Айзенкийн Тест</h1>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">Темперамент ба Бие хүний хэв шинж (57 асуулт)</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- Quick Demo Button -->
+        <button
+          id="btn-demo"
+          type="button"
+          title="Тестийн үр дүнг хурдан шалгах зорилгоор санамсаргүй хариулт бөглөх"
+          class="px-3 py-1.5 rounded-lg text-xs font-medium bg-amber-50 text-amber-700 hover:bg-amber-100 dark:bg-amber-950/60 dark:text-amber-300 dark:hover:bg-amber-900/60 border border-amber-200/80 dark:border-amber-800/60 transition"
+        >
+          Санамсаргүй бөглөх (Demo)
+        </button>
+
+        <!-- Theme Toggle Button -->
+        <button
+          id="btn-theme"
+          type="button"
+          aria-label="Горим солих"
+          class="p-2 rounded-lg text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition"
+        >
+          <!-- Sun icon (shown in dark mode) -->
+          <svg id="icon-sun" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="5"></circle>
+            <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
+          </svg>
+          <!-- Moon icon (shown in light mode) -->
+          <svg id="icon-moon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10">
+
+    <!-- ==================== TEST SECTION ==================== -->
+    <section id="test-section" class="space-y-6">
+
+      <!-- Intro & Mode Switcher Card -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 dark:border-slate-800">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">Заавар</h2>
+            <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
+              Асуулт бүрд удаан бодолгүй, хамгийн түрүүнд төрсөн сэтгэгдлээрээ <span class="font-semibold text-emerald-600 dark:text-emerald-400">Тийм</span> эсвэл <span class="font-semibold text-rose-600 dark:text-rose-400">Үгүй</span> гэж хариулна уу. Энд "сайн" эсвэл "муу" хариулт гэж үгүй.
+            </p>
+          </div>
+
+          <!-- View Mode Toggle -->
+          <div class="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-800 self-start sm:self-center shrink-0">
+            <button
+              id="mode-wizard-btn"
+              type="button"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm transition"
+            >
+              Нэг нэгээр
+            </button>
+            <button
+              id="mode-list-btn"
+              type="button"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition"
+            >
+              Бүх асуултыг харах
+            </button>
+          </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800">
+          <div class="flex items-center justify-between text-xs font-medium mb-2">
+            <span class="text-slate-600 dark:text-slate-400">
+              Хариулсан: <strong id="answered-count" class="text-slate-900 dark:text-white">0</strong> / 57
+            </span>
+            <span id="progress-percent" class="text-indigo-600 dark:text-indigo-400 font-bold">0%</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+            <div
+              id="progress-bar"
+              class="h-full bg-gradient-to-r from-indigo-500 to-violet-500 rounded-full transition-all duration-300"
+              style="width: 0%"
+            ></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODE A: Step-by-Step Wizard -->
+      <div id="wizard-view" class="space-y-4">
+        <div id="wizard-card" class="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-10 shadow-sm border border-slate-200/80 dark:border-slate-800 min-h-[290px] flex flex-col justify-between animate-card">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-6">
+              <span id="wizard-badge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/80 dark:text-indigo-300">
+                Асуулт 1 / 57
+              </span>
+              <span class="text-xs text-slate-400 hidden sm:inline">
+                Товчлуур: <kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono">1</kbd> Тийм, <kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono">2</kbd> Үгүй
+              </span>
+            </div>
+
+            <h3 id="wizard-question-text" class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white leading-snug">
+              1. Та шинэ содон сэтгэл хөдлөлийг байнга эрэлхийлдэг үү?
+            </h3>
+          </div>
+
+          <!-- Big Touch-Friendly Answer Buttons -->
+          <div class="grid grid-cols-2 gap-3 sm:gap-4 mt-8">
+            <button
+              id="btn-yes"
+              type="button"
+              class="group relative flex items-center justify-center gap-2.5 py-4 px-5 rounded-xl font-bold text-base sm:text-lg border-2 transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+            >
+              <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs border border-current">✓</span>
+              <span>Тийм</span>
+            </button>
+
+            <button
+              id="btn-no"
+              type="button"
+              class="group relative flex items-center justify-center gap-2.5 py-4 px-5 rounded-xl font-bold text-base sm:text-lg border-2 transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-rose-500/40"
+            >
+              <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs border border-current">✕</span>
+              <span>Үгүй</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Wizard Navigation Bar -->
+        <div class="flex items-center justify-between gap-3">
+          <button
+            id="btn-prev"
+            type="button"
+            class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed transition"
+          >
+            ← Өмнөх
+          </button>
+
+          <!-- Quick Question Jump Dropdown -->
+          <div class="flex items-center gap-2">
+            <label for="jump-select" class="text-xs text-slate-500 dark:text-slate-400 hidden sm:inline">Шилжих:</label>
+            <select
+              id="jump-select"
+              class="px-3 py-2 rounded-xl text-xs font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            ></select>
+          </div>
+
+          <button
+            id="btn-next"
+            type="button"
+            class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 transition"
+          >
+            Дараах →
+          </button>
+        </div>
+
+        <!-- Submit Button in Wizard Mode (appears when all answered or on last question) -->
+        <div id="wizard-submit-wrap" class="pt-2">
+          <button
+            id="btn-submit-wizard"
+            type="button"
+            class="w-full py-3.5 px-6 rounded-xl font-bold text-base bg-indigo-600 hover:bg-indigo-700 text-white shadow-md shadow-indigo-500/20 transition disabled:opacity-50"
+          >
+            Үр дүнг харах
+          </button>
+        </div>
+      </div>
+
+      <!-- MODE B: All Questions List View -->
+      <div id="list-view" class="hidden space-y-4">
+        <div id="questions-list-container" class="space-y-3">
+          <!-- Populated dynamically via JS -->
+        </div>
+
+        <div class="sticky bottom-4 z-20 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-lg flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+            Нийт <strong id="list-answered-summary">0 / 57</strong> асуултад хариулсан байна.
+          </div>
+          <button
+            id="btn-submit-list"
+            type="button"
+            class="w-full sm:w-auto px-6 py-3 rounded-xl font-bold text-sm bg-indigo-600 hover:bg-indigo-700 text-white shadow-md shadow-indigo-500/25 transition"
+          >
+            Тестийг дуусгаж, үр дүнг харах
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==================== RESULTS SECTION ==================== -->
+    <section id="results-section" class="hidden space-y-6 animate-card">
+
+      <!-- Main Temperament Hero Card -->
+      <div id="result-hero-card" class="rounded-2xl p-6 sm:p-8 text-white shadow-lg bg-gradient-to-br from-indigo-600 to-violet-700">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div class="space-y-2">
+            <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-white/20 backdrop-blur-sm">
+              Таны давамгайлах темперамент
+            </span>
+            <h2 id="result-type-title" class="text-3xl sm:text-4xl font-extrabold tracking-tight">
+              Сангвиник
+            </h2>
+            <p id="result-type-subtitle" class="text-sm sm:text-base text-white/90 font-medium">
+              Тогтвортой экстраверт — Эрч хүчтэй, нийтэч, өөдрөг
+            </p>
+            <div id="result-secondary-badge" class="pt-1 hidden">
+              <span id="result-secondary-text" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium bg-black/20 text-white">
+                Холимог хэв шинжийн тэмдэглэл
+              </span>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex flex-wrap sm:flex-nowrap gap-2.5 shrink-0">
+            <button
+              id="btn-copy-result"
+              type="button"
+              class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-white text-slate-900 hover:bg-slate-100 shadow-sm transition flex items-center gap-2"
+            >
+              <span>📋</span>
+              <span>Үр дүнг хуулах</span>
+            </button>
+            <button
+              id="btn-retake"
+              type="button"
+              class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-white/15 hover:bg-white/25 text-white border border-white/25 transition flex items-center gap-2"
+            >
+              <span>↻</span>
+              <span>Дахин өгөх</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Eysenck Circle Visualization + Scores Breakdown Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- Left: Eysenck 2D Coordinate Circle Canvas -->
+        <div class="lg:col-span-6 bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 dark:border-slate-800 flex flex-col">
+          <div class="mb-3">
+            <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Айзенкийн Тойрог (Координатын хавтгай)</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+              Хэвтээ тэнхлэг: Экстраверси (E) • Босоо тэнхлэг: Нейротизм (N)
+            </p>
+          </div>
+
+          <div class="relative w-full aspect-square max-w-[380px] mx-auto my-auto">
+            <canvas id="eysenck-canvas"></canvas>
+          </div>
+
+          <div class="mt-3 text-center text-xs text-slate-500 dark:text-slate-400">
+            Таны цэг: <strong id="coord-label" class="text-indigo-600 dark:text-indigo-400">E = 0, N = 0</strong>
+          </div>
+        </div>
+
+        <!-- Right: Detailed Scale Scores -->
+        <div class="lg:col-span-6 bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between space-y-5">
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white mb-4">Хэмжүүрийн оноонууд</h3>
+
+            <!-- Scale 1: Extraversion -->
+            <div class="space-y-1.5 mb-5">
+              <div class="flex items-center justify-between text-sm">
+                <span class="font-semibold text-slate-800 dark:text-slate-200">Экстраверси (E)</span>
+                <span class="font-bold text-indigo-600 dark:text-indigo-400"><span id="score-e">0</span> / 24</span>
+              </div>
+              <div class="w-full h-3 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                <div id="bar-e" class="h-full bg-indigo-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+              <div class="flex justify-between text-[11px] text-slate-500 dark:text-slate-400">
+                <span>0 (Интроверт)</span>
+                <span id="badge-e" class="font-semibold text-slate-700 dark:text-slate-300">Дундаж</span>
+                <span>24 (Экстраверт)</span>
+              </div>
+            </div>
+
+            <!-- Scale 2: Neuroticism -->
+            <div class="space-y-1.5 mb-5">
+              <div class="flex items-center justify-between text-sm">
+                <span class="font-semibold text-slate-800 dark:text-slate-200">Нейротизм (N)</span>
+                <span class="font-bold text-rose-600 dark:text-rose-400"><span id="score-n">0</span> / 24</span>
+              </div>
+              <div class="w-full h-3 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                <div id="bar-n" class="h-full bg-rose-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+              <div class="flex justify-between text-[11px] text-slate-500 dark:text-slate-400">
+                <span>0 (Тогтвортой)</span>
+                <span id="badge-n" class="font-semibold text-slate-700 dark:text-slate-300">Дундаж</span>
+                <span>24 (Тогтворгүй/Эмзэг)</span>
+              </div>
+            </div>
+
+            <!-- Scale 3: Lie Scale -->
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-sm">
+                <span class="font-semibold text-slate-800 dark:text-slate-200">Худал хэлэлтийн шалгуур (L)</span>
+                <span class="font-bold text-amber-600 dark:text-amber-400"><span id="score-l">0</span> / 9</span>
+              </div>
+              <div class="w-full h-3 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                <div id="bar-l" class="h-full bg-amber-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+              <div class="flex justify-between text-[11px] text-slate-500 dark:text-slate-400">
+                <span>0–4 (Хэвийн/Үнэнч)</span>
+                <span id="badge-l" class="font-semibold text-slate-700 dark:text-slate-300">Хэвийн</span>
+                <span>5–9 (Өндөр)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Lie Scale Warning / Info Box -->
+          <div id="lie-scale-note" class="p-3.5 rounded-xl text-xs leading-relaxed border">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Detailed Personality Analysis Card -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200/80 dark:border-slate-800 space-y-6">
+        <div>
+          <h3 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white mb-2">Темпераментийн дэлгэрэнгүй тодорхойлолт</h3>
+          <p id="desc-overview" class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+            <!-- Populated dynamically -->
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+          <!-- Strengths -->
+          <div class="p-4 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-800/40">
+            <h4 class="text-sm font-bold text-emerald-800 dark:text-emerald-300 mb-2 flex items-center gap-1.5">
+              <span>✨</span> Давуу талууд
+            </h4>
+            <ul id="desc-strengths" class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 space-y-1.5 list-disc list-inside"></ul>
+          </div>
+
+          <!-- Communication -->
+          <div class="p-4 rounded-xl bg-sky-50/70 dark:bg-sky-950/30 border border-sky-200/70 dark:border-sky-800/40">
+            <h4 class="text-sm font-bold text-sky-800 dark:text-sky-300 mb-2 flex items-center gap-1.5">
+              <span>💬</span> Харилцааны хэв маяг
+            </h4>
+            <p id="desc-communication" class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed"></p>
+          </div>
+
+          <!-- Environment -->
+          <div class="p-4 rounded-xl bg-violet-50/70 dark:bg-violet-950/30 border border-violet-200/70 dark:border-violet-800/40">
+            <h4 class="text-sm font-bold text-violet-800 dark:text-violet-300 mb-2 flex items-center gap-1.5">
+              <span>🎯</span> Тохиромжтой орчин, ажил
+            </h4>
+            <p id="desc-environment" class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed"></p>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 dark:border-slate-800 py-6 mt-12 text-center text-xs text-slate-500 dark:text-slate-400">
+    <div class="max-w-4xl mx-auto px-4">
+      Айзенкийн бие хүнийг судлах асуулга (EPI — Form A, 57 асуулт). Сэтгэл зүйн танин мэдэхүйн зорилгоор ашиглана.
+    </div>
+  </footer>
+
+  <!-- ==================== APPLICATION JAVASCRIPT ==================== -->
+  <script>
+    // 1. Exact 57 Mongolian Questions (EPI Form A)
+    const QUESTIONS = [
+      "Та шинэ содон сэтгэл хөдлөлийг байнга эрэлхийлдэг үү?",
+      "Сэтгэл санааг тань өөдрөг болгох ойлгодог найз нөхөд танд байнга хэрэгтэй байдаг уу?",
+      "Та ихэвчлэн санаа зовох зүйлгүй, хөнгөн шингэн байдаг уу?",
+      "Татгалзсан хариу авахад танд үнэхээр хэцүү байдаг уу?",
+      "Ямар нэг зүйл хийхээсээ өмнө зогсоод сайтар бодож тунгаадаг уу?",
+      "Ямар нэг зүйл хийнэ гэж амласан бол хичнээн төвөгтэй байсан ч үргэлж биелүүлдэг үү?",
+      "Таны сэтгэл санаа байнга дээш доош хэлбэлздэг үү?",
+      "Ихэвчлэн бодож зогсолгүйгээр ямар нэг зүйлийг хурдан хийж, хэлчихдэг үү?",
+      "Ямар ч тодорхой шалтгаангүйгээр зүгээр л гунигтай, дотор давчдах үе танд байдаг уу?",
+      "Сорилт, мөрийцөөний төлөө бараг юу ч хийхээс буцахгүй юу?",
+      "Таалагдсан танихгүй хүнтэй ярих гэхэд гэнэт ичих, сандрах мэдрэмж төрдөг үү?",
+      "Заримдаа уурлаж, тэвчээр алдах үе байдаг уу?",
+      "Тухайн агшны сэдлээр, гэнэтийн шийдвэрээр зүйл хийх нь олон уу?",
+      "Хийсэн эсвэл хэлсэн зүйлийнхээ талаар байнга санаа зовдог уу?",
+      "Ерөнхийдөө хүмүүстэй уулзахаас илүү ном уншихыг илүүд үздэг үү?",
+      "Таны сэтгэл амархан гомддог уу?",
+      "Гадуур олон удаа гарах дуртай юу?",
+      "Заримдаа бусдад мэдэгдэхийг хүсэхгүй бодол, санаа танд төрдөг уу?",
+      "Зарим үед эрч хүчээр дүүрэн байж, зарим үед огт хөдөлгөөнгүй, сулбагар болдог уу?",
+      "Цөөн боловч үнэхээр онцгой найзуудтай байхыг илүүд үздэг үү?",
+      "Зүүдлэн мөрөөдөх нь их үү?",
+      "Хүмүүс тань руу хашхирахад та өөдөөс нь хашхирдаг уу?",
+      "Гэм буруугийн мэдрэмж таныг байнга зовоодог уу?",
+      "Таны бүх зуршил сайн бөгөөд зөв зуршил уу?",
+      "Хөгжилтэй үдэшлэг дээр өөрийгөө чөлөөлж, сайхан зугаацаж чаддаг уу?",
+      "Өөрийгөө хэт чанга, мэдрэлийн хувьд хурц хүн гэж тодорхойлох уу?",
+      "Бусад хүмүүс таныг маш цоглог, амьдлаг хүн гэж боддог уу?",
+      "Чухал зүйл хийсний дараа \"Би үүнээс илүү сайн хийж болох байсан юм\" гэж бодон санаа зовдог уу?",
+      "Бусад хүмүүстэй хамт байхдаа ихэвчлэн дуугүй байдаг уу?",
+      "Заримдаа хов жив ярьдаг уу?",
+      "Толгойд тань элдэв бодол эргэлдээд унтаж чадахгүй үе байдаг уу?",
+      "Мэдэхийг хүссэн зүйл байвал хүнтэй ярилцахаас илүү номоос хайхыг илүүд үздэг үү?",
+      "Зүрх тань дэлсэх, хүчтэй цохилох мэдрэмж төрдөг үү?",
+      "Маш их анхаарал төвлөрүүлэх шаардлагатай ажилд дуртай юу?",
+      "Бие чичрэх, салганах байдал илэрч байсан уу?",
+      "Хэзээ ч баригдахгүй гэдгээ мэдэж байсан ч гааль дээр бүх зүйлээ үнэнээр нь мэдүүлэх үү?",
+      "Бие биенээ шоглож тоглодог олон хүнтэй хамт байхыг үзэн яддаг уу?",
+      "Та амархан уурлаж бухимддаг хүн үү?",
+      "Хурдан шуурхай ажиллах шаардлагатай зүйл хийх дуртай юу?",
+      "Болзошгүй аймшигтай зүйлсийн талаар санаа зовдог уу?",
+      "Хөдөлгөөн тань удаан, яаруу биш байдаг уу?",
+      "Уулзалт эсвэл ажилдаа хоцорч байсан тохиолдол бий юу?",
+      "Хар дарж зүүдлэх нь олон уу?",
+      "Хүмүүстэй ярих дуртай тул танихгүй хүнтэй ярих боломжийг хэзээ ч алддаггүй юу?",
+      "Биеийн янз бүрийн өвдөлт, чилээрхэл таныг зовоодог уу?",
+      "Ихэнх цагт олон хүнтэй уулзаж чадахгүй бол та маш их сэтгэлээр унах уу?",
+      "Та өөрийгөө мэдрэлийн хувьд тогтворгүй, сандардаг хүн гэж хэлэх үү?",
+      "Таны мэддэг хүмүүс дотор таны огт дургүй хүмүүс бий юу?",
+      "Өөрийгөө нэлээд өөртөө итгэлтэй гэж хэлэх үү?",
+      "Хүмүүс таныг эсвэл таны ажлыг шүүмжилбэл амархан гомддог уу?",
+      "Хөгжилтэй үдэшлэг дээр үнэхээр сайхан зугаацахад хэцүү байдаг уу?",
+      "Өөрийгөө дутуу, дорд үзэх мэдрэмж таныг зовоодог уу?",
+      "Уйтгартай үдэшлэгийг амархан хөгжөөж, амь оруулж чаддаг уу?",
+      "Заримдаа огт мэдэхгүй зүйлийнхээ талаар ярьдаг уу?",
+      "Эрүүл мэнддээ санаа зовдог уу?",
+      "Бусдыг шоглох, тоглоом хийх дуртай юу?",
+      "Нойргүйдэлд өртдөг уу?"
+    ];
+
+    // 2. Exact EPI (Form A, 57 questions) Scoring Keys (1-based question numbers)
+    const SCORING_KEYS = {
+      extraversion: {
+        yes: [1, 3, 8, 10, 13, 17, 22, 25, 27, 39, 44, 46, 49, 53, 56],
+        no: [5, 15, 20, 29, 32, 34, 37, 41, 51]
+      },
+      neuroticism: {
+        yes: [2, 4, 7, 9, 11, 14, 16, 19, 21, 23, 26, 28, 31, 33, 35, 38, 40, 43, 45, 47, 50, 52, 55, 57],
+        no: []
+      },
+      lie: {
+        yes: [6, 24, 36],
+        no: [12, 18, 30, 42, 48, 54]
+      }
+    };
+
+    // 3. Detailed Mongolian Descriptions for Each Temperament
+    const TEMPERAMENT_PROFILES = {
+      choleric: {
+        title: "Холерик (Choleric)",
+        subtitle: "Тогтворгүй экстраверт — Эрч хүчтэй, шийдэмгий, сэтгэл хөдлөл өндөртэй",
+        gradient: "from-rose-600 to-orange-600",
+        overview: "Холерик хэв шинжийн хүн нь маш их эрч хүчтэй, хурдан шаламгай, зоримог бөгөөд сэтгэл хөдлөл нь хүчтэй илэрдэг. Тавьсан зорилгодоо хүрэхийн тулд саад бэрхшээлийг даван туулах өндөр тэмүүлэлтэй. Гэхдээ сэтгэл санаа нь огцом өөрчлөгдөх, амархан бухимдах эсвэл тэвчээр алдах хандлага ажиглагддаг.",
+        strengths: [
+          "Манлайлах, бусдыг уриалан дуудах чадвар өндөр",
+          "Шийдвэрийг хурдан гаргаж, зоригтой үйлдэл хийдэг",
+          "Шинэ санаа, өөрчлөлтийг хурдан хүлээн авдаг",
+          "Эрч хүч, бүтээмж өндөртэй"
+        ],
+        communication: "Шулуун шударга, илэн далангүй, эрч хүчтэй ярьдаг. Заримдаа яаруу эсвэл хэт хурц хариу үйлдэл үзүүлэх тул бусдыг тэвчээртэй сонсох дадал суувал харилцаа улам сайжирна.",
+        environment: "Хурдтай өөрчлөгддөг, бие даан шийдвэр гаргах боломжтой удирдах албан тушаал, бизнес, төслийн менежмент, борлуулалт, спорт зэрэг идэвхтэй орчин тохиромжтой."
+      },
+      sanguine: {
+        title: "Сангвиник (Sanguine)",
+        subtitle: "Тогтвортой экстраверт — Нийтэч, өөдрөг, уян хатан",
+        gradient: "from-amber-500 to-emerald-600",
+        overview: "Сангвиник хэв шинжийн хүн нь сэтгэл зүйн хувьд тогтвортой, амьдралын баяр баясгалантай, нийтэч, шинэ орчинд амархан дасан зохицдог. Хүндрэл бэрхшээлийг хөнгөн тусгаж, сэтгэлээр унах нь ховор. Олон хүнтэй харилцах, хамтран ажиллах дуртай боловч нэгэн хэвийн уйтгартай ажлаас амархан уйддаг.",
+        strengths: [
+          "Өөдрөг үзэлтэй, стрессийг амархан даван туулдаг",
+          "Хүмүүстэй хурдан ойлголцож, эерэг уур амьсгал бүрдүүлдэг",
+          "Уян хатан, шинэ нөхцөл байдалд хурдан дасдаг",
+          "Сониуч, олон талын сонирхолтой"
+        ],
+        communication: "Найрсаг, нээлттэй, хошин шогийн мэдрэмжтэй, бусдыг урамшуулж чаддаг. Харин эхлүүлсэн зүйлээ дуусгах тал дээр анхаарлаа төвлөрүүлэх нь чухал.",
+        environment: "Багаар ажиллах, харилцаа холбоо ихтэй маркетинг, олон нийтийн харилцаа, аялал жуулчлал, сургалт, үйлчилгээний салбар хамгийн сайн тохирно."
+      },
+      phlegmatic: {
+        title: "Флегматик (Phlegmatic)",
+        subtitle: "Тогтвортой интроверт — Тайван, тууштай, найдвартай",
+        gradient: "from-teal-600 to-cyan-700",
+        overview: "Флегматик хэв шинжийн хүн нь сэтгэл хөдлөлийн хувьд маш тогтвортой, тайван, хүлээцтэй, аливаа зүйлд нухацтай ханддаг. Огцом уурлах эсвэл сандрах нь ховор. Эхлүүлсэн ажлаа яаралгүйгээр, гэхдээ маш чанартай, тууштай дуусгадаг найдвартай хүн юм.",
+        strengths: [
+          "Сэтгэл зүйн тогтвортой байдал өндөр, тайван",
+          "Тэвчээртэй, тууштай, хариуцлагатай",
+          "Аливааг олон талаас нь тунгаан боддог",
+          "Зөрчил маргаанаас зайлсхийж, эв зүйг олохдоо сайн"
+        ],
+        communication: "Дуу цөөтэй, нухацтай, сайн сонсогч. Дотоод сэтгэлээ тэр бүр ил гаргадаггүй ч итгэл даах үнэнч найз, хамтрагч байж чаддаг.",
+        environment: "Тогтвортой, дүрэм журам тодорхой, анхаарал төвлөрөл шаардсан санхүү, инженерчлэл, мэдээллийн технологи, судалгаа шинжилгээ, захиргааны ажил тохиромжтой."
+      },
+      melancholic: {
+        title: "Меланхолик (Melancholic)",
+        subtitle: "Тогтворгүй интроверт — Мэдрэмтгий, гүн гүнзгий, нарийн мэдрэмжтэй",
+        gradient: "from-indigo-600 to-purple-700",
+        overview: "Меланхолик хэв шинжийн хүн нь дотоод ертөнц баялаг, маш мэдрэмтгий, нарийн ажигч, бусдын сэтгэлийг гүнзгий ойлгодог. Аливаа зүйлийг төгс хийхийг эрмэлздэг боловч шүүмжлэл, бүтэлгүйтэлд амархан эмзэглэж, санаа зовох хандлагатай байдаг.",
+        strengths: [
+          "Гүнзгий сэтгэн бодох, дүн шинжилгээ хийх чадвар сайн",
+          "Нарийн ширийн зүйлийг анзаардаг, чанарыг эрхэмлэдэг",
+          "Бусдыг өрөвдөх, ойлгох сэтгэл өндөр",
+          "Бүтээлч сэтгэлгээ, урлагийн мэдрэмж сайтай"
+        ],
+        communication: "Даруу төлөв, эелдэг, цөөн боловч гүн харилцаатай найзуудыг эрхэмлэдэг. Өөртөө хэт өндөр шаардлага тавьж, санаа зовохоо багасгах нь сэтгэл зүйд тустай.",
+        environment: "Тайван, бие даан төвлөрч ажиллах боломжтой урлаг дизайн, бичвэр, програмчлал, шинжлэх ухаан, сэтгэл зүй, аналитикийн чиглэлүүд тохиромжтой."
+      }
+    };
+
+    // 4. Application State
+    const state = {
+      answers: new Array(QUESTIONS.length).fill(null), // null | true (Тийм) | false (Үгүй)
+      currentIndex: 0,
+      viewMode: 'wizard', // 'wizard' | 'list'
+      lastResult: null
+    };
+
+    // 5. DOM Elements
+    const els = {
+      testSection: document.getElementById('test-section'),
+      resultsSection: document.getElementById('results-section'),
+      answeredCount: document.getElementById('answered-count'),
+      progressPercent: document.getElementById('progress-percent'),
+      progressBar: document.getElementById('progress-bar'),
+      modeWizardBtn: document.getElementById('mode-wizard-btn'),
+      modeListBtn: document.getElementById('mode-list-btn'),
+      wizardView: document.getElementById('wizard-view'),
+      listView: document.getElementById('list-view'),
+      wizardCard: document.getElementById('wizard-card'),
+      wizardBadge: document.getElementById('wizard-badge'),
+      wizardQuestionText: document.getElementById('wizard-question-text'),
+      btnYes: document.getElementById('btn-yes'),
+      btnNo: document.getElementById('btn-no'),
+      btnPrev: document.getElementById('btn-prev'),
+      btnNext: document.getElementById('btn-next'),
+      jumpSelect: document.getElementById('jump-select'),
+      btnSubmitWizard: document.getElementById('btn-submit-wizard'),
+      questionsListContainer: document.getElementById('questions-list-container'),
+      listAnsweredSummary: document.getElementById('list-answered-summary'),
+      btnSubmitList: document.getElementById('btn-submit-list'),
+      btnDemo: document.getElementById('btn-demo'),
+      btnTheme: document.getElementById('btn-theme'),
+      iconSun: document.getElementById('icon-sun'),
+      iconMoon: document.getElementById('icon-moon'),
+      // Results elements
+      resultHeroCard: document.getElementById('result-hero-card'),
+      resultTypeTitle: document.getElementById('result-type-title'),
+      resultTypeSubtitle: document.getElementById('result-type-subtitle'),
+      resultSecondaryBadge: document.getElementById('result-secondary-badge'),
+      resultSecondaryText: document.getElementById('result-secondary-text'),
+      btnCopyResult: document.getElementById('btn-copy-result'),
+      btnRetake: document.getElementById('btn-retake'),
+      canvas: document.getElementById('eysenck-canvas'),
+      coordLabel: document.getElementById('coord-label'),
+      scoreE: document.getElementById('score-e'),
+      scoreN: document.getElementById('score-n'),
+      scoreL: document.getElementById('score-l'),
+      barE: document.getElementById('bar-e'),
+      barN: document.getElementById('bar-n'),
+      barL: document.getElementById('bar-l'),
+      badgeE: document.getElementById('badge-e'),
+      badgeN: document.getElementById('badge-n'),
+      badgeL: document.getElementById('badge-l'),
+      lieScaleNote: document.getElementById('lie-scale-note'),
+      descOverview: document.getElementById('desc-overview'),
+      descStrengths: document.getElementById('desc-strengths'),
+      descCommunication: document.getElementById('desc-communication'),
+      descEnvironment: document.getElementById('desc-environment'),
+      // Toast
+      toast: document.getElementById('toast'),
+      toastIcon: document.getElementById('toast-icon'),
+      toastMessage: document.getElementById('toast-message')
+    };
+
+    // 6. Utility: Toast Message (No alert() used)
+    let toastTimer = null;
+    function showToast(message, icon = 'ℹ️') {
+      els.toastMessage.textContent = message;
+      els.toastIcon.textContent = icon;
+      els.toast.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        els.toast.classList.remove('translate-y-4', 'opacity-0');
+      });
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        els.toast.classList.add('translate-y-4', 'opacity-0');
+        setTimeout(() => els.toast.classList.add('hidden'), 300);
+      }, 3200);
+    }
+
+    // 7. Theme Handling (Light / Dark mode)
+    function initTheme() {
+      const saved = localStorage.getItem('epi-theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (saved === 'dark' || (!saved && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+      updateThemeIcons();
+    }
+
+    function updateThemeIcons() {
+      const isDark = document.documentElement.classList.contains('dark');
+      els.iconSun.classList.toggle('hidden', !isDark);
+      els.iconMoon.classList.toggle('hidden', isDark);
+      if (state.lastResult) {
+        drawEysenckCircle(state.lastResult.E, state.lastResult.N);
+      }
+    }
+
+    els.btnTheme.addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+      const isDark = document.documentElement.classList.contains('dark');
+      localStorage.setItem('epi-theme', isDark ? 'dark' : 'light');
+      updateThemeIcons();
+    });
+
+    // 8. Initialize Jump Select & List View
+    function initQuestionElements() {
+      // Populate jump select
+      els.jumpSelect.innerHTML = '';
+      QUESTIONS.forEach((_, idx) => {
+        const opt = document.createElement('option');
+        opt.value = idx;
+        opt.textContent = `Асуулт ${idx + 1}`;
+        els.jumpSelect.appendChild(opt);
+      });
+
+      // Populate full list view
+      els.questionsListContainer.innerHTML = '';
+      QUESTIONS.forEach((qText, idx) => {
+        const item = document.createElement('div');
+        item.id = `list-item-${idx}`;
+        item.className = 'bg-white dark:bg-slate-900 rounded-xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors';
+
+        item.innerHTML = `
+          <div class="flex items-start gap-3">
+            <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-600 dark:text-slate-300 shrink-0 mt-0.5">
+              ${idx + 1}
+            </span>
+            <p class="text-sm sm:text-base font-medium text-slate-800 dark:text-slate-100 leading-snug">
+              ${qText}
+            </p>
+          </div>
+          <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
+            <button
+              type="button"
+              data-q="${idx}"
+              data-val="true"
+              class="list-ans-btn px-4 py-2 rounded-lg text-xs font-bold border transition"
+            >
+              Тийм
+            </button>
+            <button
+              type="button"
+              data-q="${idx}"
+              data-val="false"
+              class="list-ans-btn px-4 py-2 rounded-lg text-xs font-bold border transition"
+            >
+              Үгүй
+            </button>
+          </div>
+        `;
+        els.questionsListContainer.appendChild(item);
+      });
+
+      // Attach listeners to list buttons
+      els.questionsListContainer.addEventListener('click', (e) => {
+        const btn = e.target.closest('.list-ans-btn');
+        if (!btn) return;
+        const qIdx = parseInt(btn.dataset.q, 10);
+        const val = btn.dataset.val === 'true';
+        setAnswer(qIdx, val, false);
+      });
+    }
+
+    // 9. Update Progress & UI
+    function updateProgressUI() {
+      const answered = state.answers.filter((a) => a !== null).length;
+      const total = QUESTIONS.length;
+      const pct = Math.round((answered / total) * 100);
+
+      els.answeredCount.textContent = answered;
+      els.progressPercent.textContent = `${pct}%`;
+      els.progressBar.style.width = `${pct}%`;
+      els.listAnsweredSummary.textContent = `${answered} / ${total}`;
+
+      // Update jump select labels to indicate answered status
+      Array.from(els.jumpSelect.options).forEach((opt, idx) => {
+        const ans = state.answers[idx];
+        const mark = ans === true ? ' (Тийм)' : ans === false ? ' (Үгүй)' : '';
+        opt.textContent = `${idx + 1}. ${mark}`;
+      });
+      els.jumpSelect.value = state.currentIndex;
+
+      // Update list view button styles
+      QUESTIONS.forEach((_, idx) => {
+        const item = document.getElementById(`list-item-${idx}`);
+        if (!item) return;
+        const ans = state.answers[idx];
+        const yesBtn = item.querySelector('[data-val="true"]');
+        const noBtn = item.querySelector('[data-val="false"]');
+
+        // Clear validation highlight if answered
+        if (ans !== null) {
+          item.classList.remove('ring-2', 'ring-rose-500', 'bg-rose-50/40', 'dark:bg-rose-950/20');
+        }
+
+        // Yes button state
+        if (ans === true) {
+          yesBtn.className = 'list-ans-btn px-4 py-2 rounded-lg text-xs font-bold border border-emerald-600 bg-emerald-600 text-white shadow-sm transition';
+        } else {
+          yesBtn.className = 'list-ans-btn px-4 py-2 rounded-lg text-xs font-bold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:border-emerald-400 transition';
+        }
+
+        // No button state
+        if (ans === false) {
+          noBtn.className = 'list-ans-btn px-4 py-2 rounded-lg text-xs font-bold border border-rose-600 bg-rose-600 text-white shadow-sm transition';
+        } else {
+          noBtn.className = 'list-ans-btn px-4 py-2 rounded-lg text-xs font-bold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:border-rose-400 transition';
+        }
+      });
+    }
+
+    function renderWizardCard() {
+      const idx = state.currentIndex;
+      const ans = state.answers[idx];
+
+      els.wizardBadge.textContent = `Асуулт ${idx + 1} / ${QUESTIONS.length}`;
+      els.wizardQuestionText.textContent = `${idx + 1}. ${QUESTIONS[idx]}`;
+      els.jumpSelect.value = idx;
+
+      // Style Yes button
+      if (ans === true) {
+        els.btnYes.className = 'group relative flex items-center justify-center gap-2.5 py-4 px-5 rounded-xl font-bold text-base sm:text-lg border-2 border-emerald-600 bg-emerald-600 text-white shadow-md shadow-emerald-500/20 transition-all duration-150';
+      } else {
+        els.btnYes.className = 'group relative flex items-center justify-center gap-2.5 py-4 px-5 rounded-xl font-bold text-base sm:text-lg border-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-slate-800 dark:text-slate-100 hover:border-emerald-500 hover:bg-emerald-50/50 dark:hover:bg-emerald-950/30 transition-all duration-150';
+      }
+
+      // Style No button
+      if (ans === false) {
+        els.btnNo.className = 'group relative flex items-center justify-center gap-2.5 py-4 px-5 rounded-xl font-bold text-base sm:text-lg border-2 border-rose-600 bg-rose-600 text-white shadow-md shadow-rose-500/20 transition-all duration-150';
+      } else {
+        els.btnNo.className = 'group relative flex items-center justify-center gap-2.5 py-4 px-5 rounded-xl font-bold text-base sm:text-lg border-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-slate-800 dark:text-slate-100 hover:border-rose-500 hover:bg-rose-50/50 dark:hover:bg-rose-950/30 transition-all duration-150';
+      }
+
+      els.btnPrev.disabled = idx === 0;
+      els.btnNext.textContent = idx === QUESTIONS.length - 1 ? 'Дуусгах ✓' : 'Дараах →';
+    }
+
+    function setAnswer(index, value, autoAdvance = true) {
+      state.answers[index] = value;
+      updateProgressUI();
+
+      if (state.viewMode === 'wizard') {
+        renderWizardCard();
+        if (autoAdvance) {
+          if (index < QUESTIONS.length - 1) {
+            setTimeout(() => {
+              state.currentIndex++;
+              renderWizardCard();
+            }, 160);
+          } else {
+            // Reached last question
+            const allDone = state.answers.every((a) => a !== null);
+            if (allDone) {
+              showToast('Бүх асуултад хариулж дууслаа! "Үр дүнг харах" товчийг дарна уу.', '🎉');
+            }
+          }
+        }
+      }
+    }
+
+    // 10. Mode Switching
+    function switchMode(mode) {
+      state.viewMode = mode;
+      if (mode === 'wizard') {
+        els.wizardView.classList.remove('hidden');
+        els.listView.classList.add('hidden');
+        els.modeWizardBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm transition';
+        els.modeListBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
+        renderWizardCard();
+      } else {
+        els.wizardView.classList.add('hidden');
+        els.listView.classList.remove('hidden');
+        els.modeListBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm transition';
+        els.modeWizardBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
+        updateProgressUI();
+      }
+    }
+
+    // 11. Validation & Submission
+    function validateAndCalculate() {
+      const firstUnanswered = state.answers.findIndex((a) => a === null);
+      if (firstUnanswered !== -1) {
+        const missingCount = state.answers.filter((a) => a === null).length;
+        showToast(`Нийт ${missingCount} асуулт хариулагдаагүй байна. Эхнийх рүү шилжүүллээ.`, '⚠️');
+
+        if (state.viewMode === 'wizard') {
+          state.currentIndex = firstUnanswered;
+          renderWizardCard();
+        } else {
+          // Highlight all unanswered items in list view and scroll to the first one
+          state.answers.forEach((ans, idx) => {
+            const item = document.getElementById(`list-item-${idx}`);
+            if (item && ans === null) {
+              item.classList.add('ring-2', 'ring-rose-500', 'bg-rose-50/40', 'dark:bg-rose-950/20');
+            }
+          });
+          const targetEl = document.getElementById(`list-item-${firstUnanswered}`);
+          if (targetEl) {
+            targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        }
+        return;
+      }
+
+      calculateAndShowResults();
+    }
+
+    // 12. Scoring Engine (EPI Form A)
+    function calculateAndShowResults() {
+      let E = 0;
+      let N = 0;
+      let L = 0;
+
+      // Extraversion (24 items)
+      SCORING_KEYS.extraversion.yes.forEach((qNum) => {
+        if (state.answers[qNum - 1] === true) E++;
+      });
+      SCORING_KEYS.extraversion.no.forEach((qNum) => {
+        if (state.answers[qNum - 1] === false) E++;
+      });
+
+      // Neuroticism (24 items)
+      SCORING_KEYS.neuroticism.yes.forEach((qNum) => {
+        if (state.answers[qNum - 1] === true) N++;
+      });
+      SCORING_KEYS.neuroticism.no.forEach((qNum) => {
+        if (state.answers[qNum - 1] === false) N++;
+      });
+
+      // Lie scale (9 items)
+      SCORING_KEYS.lie.yes.forEach((qNum) => {
+        if (state.answers[qNum - 1] === true) L++;
+      });
+      SCORING_KEYS.lie.no.forEach((qNum) => {
+        if (state.answers[qNum - 1] === false) L++;
+      });
+
+      // Determine Dominant Quadrant
+      // Top-Right (E > 12, N > 12): Холерик
+      // Bottom-Right (E > 12, N <= 12): Сангвиник
+      // Bottom-Left (E <= 12, N <= 12): Флегматик
+      // Top-Left (E <= 12, N > 12): Меланхолик
+      let typeKey = 'sanguine';
+      if (E > 12 && N > 12) {
+        typeKey = 'choleric';
+      } else if (E > 12 && N <= 12) {
+        typeKey = 'sanguine';
+      } else if (E <= 12 && N <= 12) {
+        typeKey = 'phlegmatic';
+      } else {
+        typeKey = 'melancholic';
+      }
+
+      state.lastResult = { E, N, L, typeKey };
+      renderResults(E, N, L, typeKey);
+    }
+
+    // 13. Render Results View
+    function renderResults(E, N, L, typeKey) {
+      const profile = TEMPERAMENT_PROFILES[typeKey];
+
+      // Switch sections
+      els.testSection.classList.add('hidden');
+      els.resultsSection.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      // Hero Card
+      els.resultHeroCard.className = `rounded-2xl p-6 sm:p-8 text-white shadow-lg bg-gradient-to-br ${profile.gradient}`;
+      els.resultTypeTitle.textContent = profile.title;
+      els.resultTypeSubtitle.textContent = profile.subtitle;
+
+      // Secondary / Boundary trait detection (near center 10..14)
+      const boundaryNotes = [];
+      if (E >= 10 && E <= 14) {
+        boundaryNotes.push('Амбиверт (Экстраверт болон Интровертийн тэнцвэртэй)');
+      }
+      if (N >= 10 && N <= 14) {
+        boundaryNotes.push('Сэтгэл хөдлөлийн дунд зэргийн тогтвортой байдал');
+      }
+      if (boundaryNotes.length > 0) {
+        els.resultSecondaryBadge.classList.remove('hidden');
+        els.resultSecondaryText.textContent = `✨ Холимог шинж: ${boundaryNotes.join(' • ')}`;
+      } else {
+        els.resultSecondaryBadge.classList.add('hidden');
+      }
+
+      // Scores & Progress Bars
+      els.scoreE.textContent = E;
+      els.scoreN.textContent = N;
+      els.scoreL.textContent = L;
+      els.coordLabel.textContent = `E = ${E} / 24, N = ${N} / 24`;
+
+      setTimeout(() => {
+        els.barE.style.width = `${(E / 24) * 100}%`;
+        els.barN.style.width = `${(N / 24) * 100}%`;
+        els.barL.style.width = `${(L / 9) * 100}%`;
+      }, 60);
+
+      // Scale Interpretation Badges
+      if (E >= 15) els.badgeE.textContent = 'Тод экстраверт';
+      else if (E >= 11) els.badgeE.textContent = 'Дунд зэрэг (Амбиверт)';
+      else els.badgeE.textContent = 'Тод интроверт';
+
+      if (N >= 15) els.badgeN.textContent = 'Өндөр (Эмзэг/Хөдөлгөөнтэй)';
+      else if (N >= 10) els.badgeN.textContent = 'Дунд зэргийн тогтвортой';
+      else els.badgeN.textContent = 'Маш тогтвортой';
+
+      if (L >= 5) {
+        els.badgeL.textContent = 'Өндөр (Анхаарах)';
+        els.lieScaleNote.className = 'p-3.5 rounded-xl text-xs leading-relaxed border bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800/60 text-amber-900 dark:text-amber-200';
+        els.lieScaleNote.innerHTML = `<strong>Худал хэлэлтийн шалгуур (${L}/9):</strong> Оноо 5 ба түүнээс дээш гарсан тул та асуултад хариулахдаа өөрийгөө нийгэмд илүү эерэг, "зөв" харагдуулахыг хичээсэн байж болзошгүй. Илүү бодит үр дүн авахыг хүсвэл өөрийнхөөрөө чөлөөтэй хариулж дахин өгч болно.`;
+      } else {
+        els.badgeL.textContent = 'Хэвийн (Үнэнч)';
+        els.lieScaleNote.className = 'p-3.5 rounded-xl text-xs leading-relaxed border bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800/50 text-emerald-900 dark:text-emerald-200';
+        els.lieScaleNote.innerHTML = `<strong>Худал хэлэлтийн шалгуур (${L}/9):</strong> Таны хариултууд чин сэтгэлийн, үнэн бодит байдлын хэвийн түвшинд (0–4 оноо) байна.`;
+      }
+
+      // Text Descriptions
+      els.descOverview.textContent = profile.overview;
+      els.descCommunication.textContent = profile.communication;
+      els.descEnvironment.textContent = profile.environment;
+
+      els.descStrengths.innerHTML = '';
+      profile.strengths.forEach((item) => {
+        const li = document.createElement('li');
+        li.textContent = item;
+        els.descStrengths.appendChild(li);
+      });
+
+      // Draw Eysenck Coordinate Circle
+      drawEysenckCircle(E, N);
+    }
+
+    // 14. Responsive HTML5 Canvas: Eysenck 2D Circle & Quadrant Plot
+    function drawEysenckCircle(E, N) {
+      const canvas = els.canvas;
+      if (!canvas) return;
+      const parent = canvas.parentElement;
+      const rect = parent.getBoundingClientRect();
+      const size = Math.max(260, Math.floor(rect.width));
+      const dpr = window.devicePixelRatio || 1;
+
+      canvas.width = size * dpr;
+      canvas.height = size * dpr;
+
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const isDark = document.documentElement.classList.contains('dark');
+      const cx = size / 2;
+      const cy = size / 2;
+      const pad = 34;
+      const radius = cx - pad;
+
+      // Clear
+      ctx.clearRect(0, 0, size, size);
+
+      // Quadrant subtle background fills inside circle
+      const quadrants = [
+        // Top-Right: Choleric (E > 12, N > 12) -> angle -PI/2 to 0
+        { start: -Math.PI / 2, end: 0, color: isDark ? 'rgba(244, 63, 94, 0.14)' : 'rgba(244, 63, 94, 0.08)' },
+        // Bottom-Right: Sanguine (E > 12, N <= 12) -> angle 0 to PI/2
+        { start: 0, end: Math.PI / 2, color: isDark ? 'rgba(16, 185, 129, 0.14)' : 'rgba(16, 185, 129, 0.08)' },
+        // Bottom-Left: Phlegmatic (E <= 12, N <= 12) -> angle PI/2 to PI
+        { start: Math.PI / 2, end: Math.PI, color: isDark ? 'rgba(6, 182, 212, 0.14)' : 'rgba(6, 182, 212, 0.08)' },
+        // Top-Left: Melancholic (E <= 12, N > 12) -> angle PI to 1.5*PI
+        { start: Math.PI, end: 1.5 * Math.PI, color: isDark ? 'rgba(139, 92, 246, 0.14)' : 'rgba(139, 92, 246, 0.08)' }
+      ];
+
+      quadrants.forEach((q) => {
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, radius, q.start, q.end);
+        ctx.closePath();
+        ctx.fillStyle = q.color;
+        ctx.fill();
+      });
+
+      // Concentric reference rings (moderate vs strong traits)
+      [0.5, 1.0].forEach((factor, i) => {
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius * factor, 0, Math.PI * 2);
+        ctx.strokeStyle = isDark ? 'rgba(148, 163, 184, 0.25)' : 'rgba(100, 116, 139, 0.25)';
+        ctx.lineWidth = i === 1 ? 1.5 : 1;
+        if (i === 0) ctx.setLineDash([4, 4]);
+        else ctx.setLineDash([]);
+        ctx.stroke();
+      });
+      ctx.setLineDash([]);
+
+      // Axes lines (Center = E:12, N:12)
+      ctx.beginPath();
+      ctx.moveTo(cx - radius - 8, cy);
+      ctx.lineTo(cx + radius + 8, cy);
+      ctx.moveTo(cx, cy - radius - 8);
+      ctx.lineTo(cx, cy + radius + 8);
+      ctx.strokeStyle = isDark ? 'rgba(148, 163, 184, 0.55)' : 'rgba(71, 85, 105, 0.45)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Quadrant Labels
+      ctx.font = '700 12px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      const qOffset = radius * 0.52;
+      ctx.fillStyle = isDark ? '#fda4af' : '#be123c';
+      ctx.fillText('ХОЛЕРИК', cx + qOffset, cy - qOffset);
+
+      ctx.fillStyle = isDark ? '#6ee7b7' : '#047857';
+      ctx.fillText('САНГВИНИК', cx + qOffset, cy + qOffset);
+
+      ctx.fillStyle = isDark ? '#67e8f9' : '#0e7490';
+      ctx.fillText('ФЛЕГМАТИК', cx - qOffset, cy + qOffset);
+
+      ctx.fillStyle = isDark ? '#c4b5fd' : '#6d28d9';
+      ctx.fillText('МЕЛАНХОЛИК', cx - qOffset, cy - qOffset);
+
+      // Axis End Labels
+      ctx.font = '600 10px Inter, sans-serif';
+      ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
+
+      ctx.fillText('Нейротизм (24)', cx, cy - radius - 18);
+      ctx.fillText('Тогтвортой (0)', cx, cy + radius + 18);
+
+      ctx.save();
+      ctx.translate(cx - radius - 18, cy);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillText('Интроверт (0)', 0, 0);
+      ctx.restore();
+
+      ctx.save();
+      ctx.translate(cx + radius + 18, cy);
+      ctx.rotate(Math.PI / 2);
+      ctx.fillText('Экстраверт (24)', 0, 0);
+      ctx.restore();
+
+      // Map (E, N) from [0..24] to canvas coordinates where (12, 12) is center (cx, cy)
+      const normX = (E - 12) / 12; // -1 to +1
+      const normY = (N - 12) / 12; // -1 to +1
+      const px = cx + normX * radius;
+      const py = cy - normY * radius; // Y is inverted in canvas
+
+      // Crosshair dashed lines to user point
+      ctx.beginPath();
+      ctx.setLineDash([3, 3]);
+      ctx.moveTo(px, cy);
+      ctx.lineTo(px, py);
+      ctx.moveTo(cx, py);
+      ctx.lineTo(px, py);
+      ctx.strokeStyle = isDark ? 'rgba(99, 102, 241, 0.7)' : 'rgba(79, 70, 229, 0.6)';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Outer pulse ring around user dot
+      ctx.beginPath();
+      ctx.arc(px, py, 13, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(79, 70, 229, 0.22)';
+      ctx.fill();
+
+      // User Point Dot
+      ctx.beginPath();
+      ctx.arc(px, py, 6.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#4f46e5';
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = '#ffffff';
+      ctx.stroke();
+
+      // Coordinate Pill near dot
+      const tagText = `(${E}, ${N})`;
+      ctx.font = '700 11px Inter, sans-serif';
+      const textWidth = ctx.measureText(tagText).width;
+      const tagW = textWidth + 12;
+      const tagH = 20;
+      const tagX = Math.min(Math.max(px - tagW / 2, 6), size - tagW - 6);
+      const tagY = py - 24 < 6 ? py + 12 : py - 25;
+
+      ctx.fillStyle = isDark ? '#1e293b' : '#0f172a';
+      ctx.beginPath();
+      ctx.roundRect(tagX, tagY, tagW, tagH, 6);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(tagText, tagX + tagW / 2, tagY + tagH / 2);
+    }
+
+    // 15. Event Listeners
+    els.btnYes.addEventListener('click', () => setAnswer(state.currentIndex, true, true));
+    els.btnNo.addEventListener('click', () => setAnswer(state.currentIndex, false, true));
+
+    els.btnPrev.addEventListener('click', () => {
+      if (state.currentIndex > 0) {
+        state.currentIndex--;
+        renderWizardCard();
+      }
+    });
+
+    els.btnNext.addEventListener('click', () => {
+      if (state.currentIndex < QUESTIONS.length - 1) {
+        state.currentIndex++;
+        renderWizardCard();
+      } else {
+        validateAndCalculate();
+      }
+    });
+
+    els.jumpSelect.addEventListener('change', (e) => {
+      state.currentIndex = parseInt(e.target.value, 10);
+      renderWizardCard();
+    });
+
+    els.modeWizardBtn.addEventListener('click', () => switchMode('wizard'));
+    els.modeListBtn.addEventListener('click', () => switchMode('list'));
+
+    els.btnSubmitWizard.addEventListener('click', validateAndCalculate);
+    els.btnSubmitList.addEventListener('click', validateAndCalculate);
+
+    // Keyboard shortcuts in Wizard mode
+    document.addEventListener('keydown', (e) => {
+      if (!els.resultsSection.classList.contains('hidden')) return;
+      if (state.viewMode !== 'wizard') return;
+      if (['SELECT', 'INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+
+      if (e.key === '1' || e.key.toLowerCase() === 'y' || e.key.toLowerCase() === 'т') {
+        setAnswer(state.currentIndex, true, true);
+      } else if (e.key === '2' || e.key.toLowerCase() === 'n' || e.key.toLowerCase() === 'ү') {
+        setAnswer(state.currentIndex, false, true);
+      } else if (e.key === 'ArrowLeft' && state.currentIndex > 0) {
+        state.currentIndex--;
+        renderWizardCard();
+      } else if (e.key === 'ArrowRight' && state.currentIndex < QUESTIONS.length - 1) {
+        state.currentIndex++;
+        renderWizardCard();
+      }
+    });
+
+    // Demo Auto-Fill Button
+    els.btnDemo.addEventListener('click', () => {
+      state.answers = QUESTIONS.map(() => Math.random() > 0.48);
+      state.currentIndex = QUESTIONS.length - 1;
+      updateProgressUI();
+      if (state.viewMode === 'wizard') renderWizardCard();
+      showToast('Бүх 57 асуултыг санамсаргүй байдлаар бөглөлөө!', '🎲');
+      calculateAndShowResults();
+    });
+
+    // Retake Test Button
+    els.btnRetake.addEventListener('click', () => {
+      state.answers = new Array(QUESTIONS.length).fill(null);
+      state.currentIndex = 0;
+      state.lastResult = null;
+      els.resultsSection.classList.add('hidden');
+      els.testSection.classList.remove('hidden');
+      updateProgressUI();
+      renderWizardCard();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast('Тестийг шинээр эхлүүллээ.', '🔄');
+    });
+
+    // Copy Result Summary (using document.execCommand('copy') for iframe compatibility)
+    els.btnCopyResult.addEventListener('click', () => {
+      if (!state.lastResult) return;
+      const { E, N, L, typeKey } = state.lastResult;
+      const profile = TEMPERAMENT_PROFILES[typeKey];
+
+      const summaryText = [
+        `📊 Айзенкийн Темперамент Тодорхойлох Тест (EPI - 57)`,
+        `• Темперамент: ${profile.title}`,
+        `• Тодорхойлолт: ${profile.subtitle}`,
+        `• Экстраверси (E): ${E} / 24`,
+        `• Нейротизм (N): ${N} / 24`,
+        `• Худал хэлэлтийн шалгуур (L): ${L} / 9`
+      ].join('\n');
+
+      const textarea = document.createElement('textarea');
+      textarea.value = summaryText;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+
+      try {
+        document.execCommand('copy');
+        showToast('Үр дүнгийн хураангуйг санах ойд хууллаа!', '✅');
+      } catch (err) {
+        showToast('Хуулахад алдаа гарлаа.', '❌');
+      } finally {
+        document.body.removeChild(textarea);
+      }
+    });
+
+    // Redraw Canvas on Window Resize
+    window.addEventListener('resize', () => {
+      if (state.lastResult && !els.resultsSection.classList.contains('hidden')) {
+        drawEysenckCircle(state.lastResult.E, state.lastResult.N);
+      }
+    });
+
+    // 16. Bootstrap App
+    initTheme();
+    initQuestionElements();
+    updateProgressUI();
+    renderWizardCard();
+  </script>
+</body>
+</html>
