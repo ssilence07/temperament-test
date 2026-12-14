@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Python Програмчлалын Шалгалт — Хувилбар D (60 Тест)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .code-block {
+      background: #0f172a;
+      color: #f1f5f9;
+      font-family: 'JetBrains Mono', monospace;
+      line-height: 1.6;
+      tab-size: 4;
+    }
+    .option-card {
+      transition: all 0.16s ease-in-out;
+    }
+    .option-card:hover:not(.disabled-opt) {
+      border-color: #2563eb;
+      background-color: #eff6ff;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+
+  <!-- Sticky Top Header -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 py-3 sm:py-4">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-800">
+              Python 3.x
+            </span>
+            <span class="text-xs font-medium text-slate-500">Нийт 60 асуулт • Хувилбар D (Шинэ өгөгдөл)</span>
+          </div>
+          <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-0.5">
+            Python Програмчлалын Шалгалт — Хувилбар D (60 Тест)
+          </h1>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <!-- Timer + Toggle -->
+          <div class="flex items-center gap-1.5 bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200">
+            <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <span id="timer-display" class="font-mono text-sm font-bold text-slate-800">80:00</span>
+            <button id="timer-toggle-btn" onclick="toggleTimer()" title="Цаг түр зогсоох / үргэлжлүүлэх" class="ml-1 text-[11px] font-semibold px-1.5 py-0.5 rounded bg-white border border-slate-300 text-slate-600 hover:text-slate-900 cursor-pointer">
+              Зогсоох
+            </button>
+          </div>
+
+          <!-- Progress Counter -->
+          <div class="flex items-center gap-2 bg-blue-50 px-3 py-1.5 rounded-xl border border-blue-200">
+            <span class="text-xs font-medium text-blue-700">Хариулсан:</span>
+            <span id="answered-count" class="font-mono text-sm font-bold text-blue-900">0 / 60</span>
+          </div>
+
+          <!-- Top Submit / Reset Button -->
+          <button id="top-submit-btn" onclick="submitExam()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white text-sm font-semibold rounded-xl shadow-sm transition cursor-pointer">
+            Шалгалт илгээх
+          </button>
+          <button id="top-reset-btn" onclick="resetExam()" class="hidden px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold rounded-xl shadow-sm transition cursor-pointer">
+            Дахин өгөх / Шинэчлэх
+          </button>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="w-full bg-slate-200 h-1.5 rounded-full overflow-hidden mt-3">
+        <div id="progress-bar" class="bg-blue-600 h-full transition-all duration-300" style="width: 0%"></div>
+      </div>
+
+      <!-- Filter Tabs -->
+      <div class="flex flex-wrap items-center gap-2 mt-3 pt-2 border-t border-slate-100">
+        <span class="text-xs font-medium text-slate-500 mr-1">Харах горим:</span>
+        <button onclick="setFilter('all')" id="filter-all" class="filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-900 text-white transition cursor-pointer">
+          Бүгд (60)
+        </button>
+        <button onclick="setFilter('wrong')" id="filter-wrong" class="hidden filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-red-100 text-red-800 hover:bg-red-200 transition cursor-pointer">
+          Алдсан (<span id="count-wrong">0</span>)
+        </button>
+        <button onclick="setFilter('correct')" id="filter-correct" class="hidden filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-100 text-emerald-800 hover:bg-emerald-200 transition cursor-pointer">
+          Зөв (<span id="count-correct">0</span>)
+        </button>
+        <button onclick="setFilter('unanswered')" id="filter-unanswered" class="filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+          Хариулаагүй (<span id="count-unanswered">60</span>)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6">
+    
+    <!-- Result Summary Banner (Hidden until submitted) -->
+    <section id="result-banner" class="hidden mb-8 bg-white rounded-2xl border-2 border-blue-200 shadow-lg p-6">
+      <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="space-y-2 text-center md:text-left">
+          <div class="flex flex-wrap items-center justify-center md:justify-start gap-2">
+            <span id="pass-fail-badge" class="inline-block px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-emerald-100 text-emerald-800">
+              ТЭНЦСЭН
+            </span>
+            <span id="grade-badge" class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800">
+              Үнэлгээ
+            </span>
+          </div>
+          <h2 id="result-title" class="text-2xl sm:text-3xl font-extrabold text-slate-900">
+            Та 60 асуултаас 0 зөв хариуллаа!
+          </h2>
+          <p id="result-subtitle" class="text-sm text-slate-600 max-w-xl">
+            Доорх асуулт бүр дээр таны сонгосон хариулт, зөв хариулт болон яагаад тухайн код ийм үр дүн гаргаж байгаа алхамчилсан тайлбарыг харууллаа.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-3 sm:gap-4 shrink-0">
+          <div class="text-center bg-emerald-50 border border-emerald-200 rounded-2xl px-4 sm:px-5 py-3">
+            <div id="stat-correct" class="text-2xl font-extrabold text-emerald-700">0</div>
+            <div class="text-xs font-semibold text-emerald-600">Зөв</div>
+          </div>
+          <div class="text-center bg-red-50 border border-red-200 rounded-2xl px-4 sm:px-5 py-3">
+            <div id="stat-wrong" class="text-2xl font-extrabold text-red-700">0</div>
+            <div class="text-xs font-semibold text-red-600">Алдсан</div>
+          </div>
+          <div class="text-center bg-blue-50 border border-blue-200 rounded-2xl px-4 sm:px-5 py-3">
+            <div id="stat-percent" class="text-2xl font-extrabold text-blue-700">0%</div>
+            <div class="text-xs font-semibold text-blue-600">Оноо (%)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-5 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap gap-2">
+          <button onclick="setFilter('wrong')" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-semibold rounded-xl transition cursor-pointer">
+            Алдсан асуултуудыг шүүж харах
+          </button>
+          <button onclick="setFilter('all')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-semibold rounded-xl transition cursor-pointer">
+            Бүх 60 асуултыг харах
+          </button>
+        </div>
+        <button onclick="resetExam()" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold rounded-xl transition cursor-pointer">
+          Дахин өгөх / Шинэчлэх
+        </button>
+      </div>
+    </section>
+
+    <!-- Instructions Box -->
+    <div id="intro-card" class="mb-6 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="text-sm text-slate-600 leading-relaxed">
+        <strong class="text-slate-900">Шалгалтын заавар (Хувилбар D):</strong> Асуулт тус бүрийн Python кодыг анхааралтай уншаад зөв хариултыг (A, B, C, D) сонгоно уу. Бүх асуултад хариулсны дараа <span class="font-semibold text-blue-600">"Шалгалт илгээх"</span> товчийг дарж нийт оноо болон алдсан асуулт бүрийн дэлгэрэнгүй тайлбарыг харна уу (Тэнцэх босго: <strong>60%</strong> буюу 36+ зөв хариулт).
+      </div>
+    </div>
+
+    <!-- Questions Container -->
+    <div id="questions-container" class="space-y-6"></div>
+
+    <!-- Bottom Submit Area -->
+    <div id="bottom-action-area" class="mt-10 mb-12 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm text-center">
+      <p id="bottom-status-text" class="text-sm text-slate-600 mb-4">
+        Та одоогоор <strong class="text-slate-900">0 / 60</strong> асуултад хариулсан байна.
+      </p>
+      <button onclick="submitExam()" class="w-full sm:w-auto px-8 py-3.5 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-bold text-base rounded-xl shadow-md transition cursor-pointer">
+        Шалгалт илгээх ба Хариу шалгах
+      </button>
+    </div>
+
+  </main>
+
+  <!-- Custom Confirmation Modal (No native confirm/alert) -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+      <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center mb-4">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+        </svg>
+      </div>
+      <h3 class="text-lg font-bold text-slate-900">Хариулаагүй асуулт байна</h3>
+      <p id="modal-message" class="text-sm text-slate-600 mt-2">
+        Танд хариулаагүй асуултууд үлдсэн байна. Шалгалтыг дуусгаж дүнгээ харах уу?
+      </p>
+      <div class="mt-6 flex items-center justify-end gap-3">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">
+          Буцаж хариулах
+        </button>
+        <button onclick="finalizeExam()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white transition cursor-pointer">
+          Тийм, илгээх
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500">
+    Python Програмчлалын Шалгалт — Хувилбар D (60 Тест) • Автомат Шалгагч & Тайлбар Систем
+  </footer>
+
+  <script>
+    /**
+     * 60 Brand-New Python Programming Questions (Version D)
+     * 2 unique variations per each of the 30 core exam topic patterns.
+     */
+    const questionsData = [
+      // 1-2: len() on strings
+      {
+        id: 1,
+        topic: "1. Тэмдэгт мөрийн урт — len()",
+        prompt: "Дараах код юу хэвлэх вэ?",
+        code: `capital = "Ulaanbaatar"\nprint(len(capital))`,
+        options: ["10", "11", "12", '"Ulaanbaatar"'],
+        correct: 1,
+        explanation: `<code>len()</code> функц нь тэмдэгт мөр доторх тэмдэгтийн нийт тоог буцаадаг. <code>"Ulaanbaatar"</code> гэдэг үг нь U-l-a-a-n-b-a-a-t-a-r буюу нийт <strong>11</strong> үсэгтэй тул <code>11</code> хэвлэнэ.`
+      },
+      {
+        id: 2,
+        topic: "1. Тэмдэгт мөрийн урт — len()",
+        prompt: "Дараах код юу хэвлэх вэ?",
+        code: `role = "Developer"\nprint(len(role))`,
+        options: ["8", "9", "10", '"Developer"'],
+        correct: 1,
+        explanation: `<code>"Developer"</code> үг нь D-e-v-e-l-o-p-e-r гэсэн <strong>9</strong> үсгээс бүрдэх тул <code>len(role)</code> нь <code>9</code> утга буцаана.`
+      },
+
+      // 3-4: .upper() / .lower() string methods
+      {
+        id: 3,
+        topic: "2. Тэмдэгт мөрийн метод — .upper()",
+        prompt: "Дараах код юу хэвлэх вэ?",
+        code: `topic = "algorithm"\nprint(topic.upper())`,
+        options: ['"algorithm"', '"Algorithm"', '"ALGORITHM"', "True"],
+        correct: 2,
+        explanation: `<code>.upper()</code> метод нь тэмдэгт мөрийн бүх үсгийг ТОМ үсэг болгон хувиргадаг. Тиймээс <code>"algorithm"</code> нь <code>"ALGORITHM"</code> болж хэвлэгдэнэ.`
+      },
+      {
+        id: 4,
+        topic: "2. Тэмдэгт мөрийн метод — .lower()",
+        prompt: "Дараах код юу хэвлэх вэ?",
+        code: `lang = "PYTHON"\nprint(lang.lower())`,
+        options: ['"PYTHON"', '"Python"', '"python"', "False"],
+        correct: 2,
+        explanation: `<code>.lower()</code> метод нь тэмдэгт мөрийн бүх том үсгийг жижиг үсэг болгодог тул <code>"PYTHON"</code> нь <code>"python"</code> болж хэвлэгдэнэ.`
+      },
+
+      // 5-6: int("...") + number vs ValueError
+      {
+        id: 5,
+        topic: "3. Төрөл хувиргалт — int()",
+        prompt: "Дараах код юу хэвлэх вэ?",
+        code: `print(int("25") + 15)`,
+        options: ['"2515"', "40", "25.15", "Алдаа гарна (ValueError)"],
+        correct: 1,
+        explanation: `<code>int("25")</code> нь <code>"25"</code> тэмдэгт мөрийг бүхэл тоо <code>25</code> болгон хувиргана. Дараа нь <code>25 + 15 = 40</code> болж хэвлэгдэнэ.`
+      },
+      {
+        id: 6,
+        topic: "3. Төрөл хувиргалт — int() ба ValueError",
+        prompt: "Дараах код юу хэвлэх вэ?",
+        code: `print(int("40px") + 10)`,
+        options: ['"40px10"', "50", "40", "Алдаа гарна (ValueError)"],
+        correct: 3,
+        explanation: `<code>"40px"</code> тэмдэгт мөр дотор тооноос гадна <code>"px"</code> үсэг орсон тул <code>int("40px")</code> функц үүнийг бүхэл тоо болгож чадахгүй бөгөөд <strong>ValueError</strong> алдаа гаргана.`
+      },
+
+      // 7-8: List indexing [index]
+      {
+        id: 7,
+        topic: "4. Жагсаалтын индекс — List Indexing",
+        prompt: "Дараах код юу хэвлэх вэ?",
+        code: `fruits = ["apple", "banana", "cherry", "date"]\nprint(fruits[2])`,
+        options: ['"banana"', '"cherry"', '"date"', "2"],
+        correct: 1,
+        explanation: `Python-д жагсаалтын индекс <code>0</code>-ээс эхэлдэг:<br>• <code>fruits[0]</code> → <code>"apple"</code><br>• <code>fruits[1]</code> → <code>"banana"</code><br>• <code>fruits[2]</code> → <code>"cherry"</code><br>Иймд <code>fruits[2]</code> нь <strong>"cherry"</strong> хэвлэнэ.`
+      },
+      {
+        id: 8,
+        topic: "4. Жагсаалтын индекс — List Indexing",
+        prompt: "Дараах код юу хэвлэх вэ?",
+        code: `colors = ["red", "blue", "green", "yellow"]\nprint(colors[3])`,
+        options: ['"green"', '"yellow"', '"blue"', "Алдаа гарна (IndexError)"],
+        correct: 1,
+        explanation: `<code>colors</code> жагсаалт 4 элементтэй (индекс 0, 1, 2, 3). <code>colors[3]</code> нь дөрөв дэх буюу хамгийн сүүлийн элемент болох <strong>"yellow"</strong>-г хэвлэнэ.`
+      },
+
+      // 9-10: Boolean comparison (!=, ==)
+      {
+        id: 9,
+        topic: "5. Харьцуулах оператор — !=",
+        prompt: "Дараах нөхцөл ямар логик утга (bool) буцаах вэ?",
+        code: `print(14 != 14)`,
+        options: ["True", "False", "14", "0"],
+        correct: 1,
+        explanation: `<code>!=</code> нь "тэнцүү биш" гэсэн оператор. <code>14</code> нь <code>14</code>-тэй тэнцүү учраас "14 нь 14-тэй тэнцүү биш" гэсэн илэрхийлэл худал буюу <strong>False</strong> буцаана.`
+      },
+      {
+        id: 10,
+        topic: "5. Харьцуулах оператор — !=",
+        prompt: "Дараах нөхцөл ямар логик утга (bool) буцаах вэ?",
+        code: `print(7 != 12)`,
+        options: ["True", "False", "7", "12"],
+        correct: 0,
+        explanation: `<code>7</code> болон <code>12</code> нь хоорондоо ялгаатай тоонууд тул <code>7 != 12</code> ("7 нь 12-той тэнцүү биш") илэрхийлэл үнэн буюу <strong>True</strong> буцаана.`
+      },
+
+      // 11-12: if/else comparison
+      {
+        id: 11,
+        topic: "6. Нөхцөл шалгах — if / else",
+        prompt: "Дараах код юу хэвлэх вэ?",
+        code: `temp = 28\nif temp <= 25:\n    print("Cool")\nelse:\n    print("Warm")`,
+        options: ['"Cool"', '"Warm"', "False", "Юу ч хэвлэхгүй"],
+        correct: 1,
+        explanation: `<code>temp</code> нь <code>28</code> тул <code>temp <= 25</code> (<code>28 <= 25</code>) нөхцөл худал (<code>False</code>) болж, <code>else:</code> блок ажиллан <strong>"Warm"</strong> хэвлэгдэнэ.`
+      },
+      {
+        id: 12,
+        topic: "6. Нөхцөл шалгах — if / else",
+        prompt: "Дараах код юу хэвлэх вэ?",
+        code: `score = 45\nif score >= 50:\n    print("Passed")\nelse:\n    print("Retry")`,
+        options: ['"Passed"', '"Retry"', "True", "Юу ч хэвлэхгүй"],
+        correct: 1,
+        explanation: `<code>score</code> нь <code>45</code> бөгөөд <code>45 >= 50</code> нөхцөл худал тул <code>else:</code> блок руу шилжиж <strong>"Retry"</strong> хэвлэнэ.`
+      },
+
+      // 13-14: for i in range(N) count of printed numbers
+      {
+        id: 13,
+        topic: "7. Давталт ба range() тоолох",
+        prompt: "Дараах давталт хэдэн тоо хэвлэх вэ?",
+        code: `for m in range(8):\n    print(m)`,
+        options: ["7 тоо", "8 тоо", "9 тоо", "1 тоо"],
+        correct: 1,
+        explanation: `<code>range(8)</code> нь <code>0</code>-ээс эхлэн <code>7</code> хүртэлх (<code>0, 1, 2, 3, 4, 5, 6, 7</code>) бүхэл тоонуудыг гаргах тул нийт <strong>8 тоо</strong> хэвлэнэ.`
+      },
+      {
+        id: 14,
+        topic: "7. Давталт ба range() тоолох",
+        prompt: "Дараах давталт хэдэн тоо хэвлэх вэ?",
+        code: `for n in range(4):\n    print(n)`,
+        options: ["3 тоо", "4 тоо", "5 тоо", "0 тоо"],
+        correct: 1,
+        explanation: `<code>range(4)</code> нь <code>0, 1, 2, 3</code> гэсэн нийт <strong>4 тоо</strong> үүсгэх тул давталт 4 удаа ажиллана.`
+      },
+
+      // 15-16: List comprehension [k * m for k in range(n)]
+      {
+        id: 15,
+        topic: "8. List Comprehension",
+        prompt: "Дараах list comprehension ямар жагсаалт үүсгэх вэ?",
+        code: `items = [k * 4 for k in range(3)]\nprint(items)`,
+        options: ["[4, 8, 12]", "[0, 4, 8]", "[0, 4, 8, 12]", "[0, 1, 2]"],
+        correct: 1,
+        explanation: `<code>range(3)</code> нь <code>0, 1, 2</code> утгуудыг авна. Утга бүрийг <code>4</code>-өөр үржүүлбэл: <code>0*4=0</code>, <code>1*4=4</code>, <code>2*4=8</code> буюу <strong>[0, 4, 8]</strong> үүснэ.`
+      },
+      {
+        id: 16,
+        topic: "8. List Comprehension",
+        prompt: "Дараах list comprehension ямар жагсаалт үүсгэх вэ?",
+        code: `nums = [k * 2 for k in range(4)]\nprint(nums)`,
+        options: ["[2, 4, 6, 8]", "[0, 2, 4, 6]", "[0, 2, 4, 6, 8]", "[0, 1, 2, 3]"],
+        correct: 1,
+        explanation: `<code>range(4)</code> нь <code>0, 1, 2, 3</code> тоонуудыг үүсгэнэ. Тус бүрийг <code>2</code>-оор үржүүлбэл <strong>[0, 2, 4, 6]</strong> жагсаалт гарна.`
+      },
+
+      // 17-18: Truthiness of empty/non-empty list if []: or if [0]:
+      {
+        id: 17,
+        topic: "9. Жагсаалтын логик утга (Truthiness)",
+        prompt: "Дараах код юу хэвлэх вэ?",
+        code: `if []:\n    print("Loaded")\nelse:\n    print("NoData")`,
+        options: ['"Loaded"', '"NoData"', "[]", "Алдаа гарна"],
+        correct: 1,
+        explanation: `Python-д хоосон жагсаалт <code>[]</code> нь логик утгын хувьд <strong>False</strong> гэж тооцогддог. Иймд <code>if</code> нөхцөл биелэхгүй, <code>else:</code> блок ажиллаж <strong>"NoData"</strong> хэвлэнэ.`
+      },
+      {
+        id: 18,
+        topic: "9. Жагсаалтын логик утга (Truthiness)",
+        prompt: "Дараах код юу хэвлэх вэ?",
+        code: `if [0]:\n    print("Loaded")\nelse:\n    print("NoData")`,
+        options: ['"Loaded"', '"NoData"', "[0]", "Алдаа гарна"],
+        correct: 0,
+        explanation: `<code>[0]</code> нь хоосон жагсаалт биш, дотроо <code>0</code> гэдэг нэг элементтэй жагсаалт юм (<code>len([0]) == 1</code>). Доторх утга нь 0 байсан ч жагсаалт өөрөө хоосон биш тул <strong>True</strong> болж <strong>"Loaded"</strong> хэвлэнэ.`
+      },
+
+      // 19-20: Compound boolean `and not`
+      {
+        id: 19,
+        topic: "10. Нийлмэл логик илэрхийлэл — and not",
+        prompt: "Дараах код юу хэвлэх вэ?",
+        code: `age = 20\nhas_ticket = False\n\nif age >= 18 and not has_ticket:\n    print("BuyTicket")\nelse:\n    print("Welcome")`,
+        options: ['"BuyTicket"', '"Welcome"', "True", "Алдаа гарна"],
+        correct: 0,
+        explanation: `• <code>age >= 18</code> → <code>20 >= 18</code> тул <code>True</code>.<br>• <code>not has_ticket</code> → <code>not False</code> тул <code>True</code>.<br>• <code>True and True</code> нь <strong>True</strong> тул <code>if</code> блок ажиллаж <strong>"BuyTicket"</strong> хэвлэнэ.`
+      },
+      {
+        id: 20,
+        topic: "10. Нийлмэл логик илэрхийлэл — and not",
+        prompt: "Дараах код юу хэвлэх вэ?",
+        code: `credits = 30\nis_suspended = True\n\nif credits >= 20 and not is_suspended:\n    print("Eligible")\nelse:\n    print("Blocked")`,
+        options: ['"Eligible"', '"Blocked"', "False", "Алдаа гарна"],
+        correct: 1,
+        explanation: `<code>credits >= 20</code> нь <code>True</code> боловч <code>is_suspended</code> нь <code>True</code> учир <code>not is_suspended</code> нь <strong>False</strong> болно. <code>True and False</code> нь <code>False</code> тул <code>else:</code> блок ажиллан <strong>"Blocked"</strong> хэвлэгдэнэ.`
+      },
+
+      // 21-22: Operator precedence `and` before `or`
+      {
+        id: 21,
+        topic: "11. Логик операторын эрэмбэ (and vs or)",
+        prompt: "Дараах код юу хэвлэх вэ?",
+        code: `x = 4\nprint(x > 10 and x < 20 or x == 4)`,
+        options: ["False", "True", "4", "None"],
+        correct: 1,
+        explanation: `Python-д <code>and</code> оператор нь <code>or</code>-оос өндөр эрэмбэтэй тул эхэлж бодогдоно:<br>1) <code>(x > 10 and x < 20)</code> → <code>False and True</code> → <code>False</code><br>2) <code>False or (x == 4)</code> → <code>False or True</code> → <strong>True</strong> хэвлэнэ.`
+      },
+      {
+        id: 22,
+        topic: "11. Логик операторын эрэмбэ (and vs or)",
+        prompt: "Дараах код юу хэвлэх вэ?",
+        code: `k = 5\nprint(k == 5 or k > 10 and k < 2)`,
+        options: ["False", "True", "5", "None"],
+        correct: 1,
+        explanation: `Эхлээд <code>and</code> бодогдоно:<br>1) <code>(k > 10 and k < 2)</code> → <code>False and False</code> → <code>False</code><br>2) <code>(k == 5) or False</code> → <code>True or False</code> → <strong>True</strong> гарна.`
+      },
+
+      // 23-24: `while` loop character printing count
+      {
+        id: 23,
+        topic: "12. while давталтын тоолуур",
+        prompt: "Дараах код нийт хэдэн ширхэг # хэвлэх вэ?",
+        code: `n = 7\nwhile n > 2:\n    print("#")\n    n -= 1`,
+        options: ["4 ширхэг", "5 ширхэг", "6 ширхэг", "Хязгааргүй давтана"],
+        correct: 1,
+        explanation: `<code>n</code> хувьсагч <code>7</code>-оос эхэлж 1-ээр бууран <code>n > 2</code> үед хэвлэнэ:<br>• <code>n = 7</code> (1)<br>• <code>n = 6</code> (2)<br>• <code>n = 5</code> (3)<br>• <code>n = 4</code> (4)<br>• <code>n = 3</code> (5) → дараа нь <code>n = 2</code> болж <code>2 > 2</code> худал тул зогсоно.<br>Нийт <strong>5 ширхэг</strong> <code>#</code> хэвлэнэ.`
+      },
+      {
+        id: 24,
+        topic: "12. while давталтын тоолуур",
+        prompt: "Дараах код нийт хэдэн ширхэг $ хэвлэх вэ?",
+        code: `m = 4\nwhile m > 0:\n    print("$")\n    m -= 1`,
+        options: ["3 ширхэг", "4 ширхэг", "5 ширхэг", "Хязгааргүй давтана"],
+        correct: 1,
+        explanation: `<code>m</code> нь <code>4, 3, 2, 1</code> гэсэн 4 утгын хувьд <code>m > 0</code> нөхцөлийг хангах тул нийт <strong>4 ширхэг</strong> <code>$</code> тэмдэгт хэвлэнэ.`
+      },
+
+      // 25-26: Floor division `//` inside `for i in range(...)`
+      {
+        id: 25,
+        topic: "13. Бүхэл ногдвор олох (//) ба давталт",
+        prompt: "Дараах код юу хэвлэх вэ?",
+        code: `for i in range(9):\n    if i // 3 == 2:\n        print(i)`,
+        options: ["6, 7 ба 8", "3, 4 ба 5", "2, 4 ба 6", "6 ба 9"],
+        correct: 0,
+        explanation: `<code>//</code> нь бүхэл хэсгийг олно. <code>range(9)</code> нь <code>0</code>-ээс <code>8</code> хүртэлх тоонуудыг авна:<br>• <code>0..2 // 3 == 0</code><br>• <code>3..5 // 3 == 1</code><br>• <code>6 // 3 == 2</code>, <code>7 // 3 == 2</code>, <code>8 // 3 == 2</code><br>Иймд <strong>6, 7 ба 8</strong> хэвлэгдэнэ.`
+      },
+      {
+        id: 26,
+        topic: "13. Бүхэл ногдвор олох (//) ба давталт",
+        prompt: "Дараах код юу хэвлэх вэ?",
+        code: `for i in range(10):\n    if i // 5 == 1:\n        print(i)`,
+        options: ["1, 2, 3, 4 ба 5", "5, 6, 7, 8 ба 9", "5 ба 10", "0, 1, 2, 3 ба 4"],
+        correct: 1,
+        explanation: `<code>range(10)</code> нь <code>0</code>-ээс <code>9</code> хүртэлх бүхэл тоонуудыг авна. 5-д хуваахад бүхэл хэсэг нь <code>1</code> гарах тоонууд нь <strong>5, 6, 7, 8 ба 9</strong> юм.`
+      },
+
+      // 27-28: List comprehension with `if` filter
+      {
+        id: 27,
+        topic: "14. Нөхцөлтэй List Comprehension",
+        prompt: "Дараах list comprehension ямар жагсаалт үүсгэх вэ?",
+        code: `res = [x * 3 for x in range(6) if x >= 4]\nprint(res)`,
+        options: ["[0, 3, 6, 9, 12, 15]", "[12, 15]", "[12, 15, 18]", "[4, 5]"],
+        correct: 1,
+        explanation: `<code>range(6)</code> нь <code>0, 1, 2, 3, 4, 5</code> утгуудыг гаргана. Үүнээс <code>if x >= 4</code> нөхцөлийг зөвхөн <code>4</code> ба <code>5</code> хангана. Тус бүрийг 3-аар үржүүлбэл <code>4*3=12</code>, <code>5*3=15</code> буюу <strong>[12, 15]</strong> үүснэ.`
+      },
+      {
+        id: 28,
+        topic: "14. Нөхцөлтэй List Comprehension",
+        prompt: "Дараах list comprehension ямар жагсаалт үүсгэх вэ?",
+        code: `ans = [x + 10 for x in range(5) if x < 2]\nprint(ans)`,
+        options: ["[10, 11]", "[10, 11, 12]", "[12, 13, 14]", "[0, 1]"],
+        correct: 0,
+        explanation: `<code>range(5)</code> дотроос <code>x < 2</code> нөхцөлийг хангах тоонууд нь <code>0</code> ба <code>1</code>. Тус бүр дээр <code>10</code>-ыг нэмбэл <code>[10, 11]</code> жагсаалт үүснэ.`
+      },
+
+      // 29-30: Chained dictionary lookup
+      {
+        id: 29,
+        topic: "15. Толь бичиг (Dictionary) давхар хандалт",
+        prompt: "Дараах код юу хэвлэх вэ?",
+        code: `d = {'a': 'b', 'c': 'a', 'b': 'c'}\nt = d['c']\nprint(d[t])`,
+        options: ["'a'", "'b'", "'c'", "Алдаа гарна (KeyError)"],
+        correct: 1,
+        explanation: `1) <code>t = d['c']</code> → <code>'c'</code> түлхүүрт харгалзах утга нь <code>'a'</code> тул <code>t = 'a'</code>.<br>2) <code>d[t]</code> нь <code>d['a']</code> болох ба түүний утга нь <strong>'b'</strong> байна.`
+      },
+      {
+        id: 30,
+        topic: "15. Толь бичиг (Dictionary) давхар хандалт",
+        prompt: "Дараах код юу хэвлэх вэ?",
+        code: `routes = {'p': 'q', 'q': 'r', 'r': 'p'}\nstep = routes['q']\nprint(routes[step])`,
+        options: ["'p'", "'q'", "'r'", "Алдаа гарна (KeyError)"],
+        correct: 0,
+        explanation: `1) <code>step = routes['q']</code> → <code>'r'</code> утгыг авна.<br>2) <code>routes['r']</code> → <strong>'p'</strong> утгыг хэвлэнэ.`
+      },
+
+      // 31-32: Nested function call with modulo `%`
+      {
+        id: 31,
+        topic: "16. Давхар функц дуудах (Nested Functions)",
+        prompt: "Дараах код юу хэвлэх вэ?",
+        code: `def calc(n):\n    if n % 2 == 0:\n        return 5\n    else:\n        return 9\n\nprint(calc(calc(6)))`,
+        options: ["5", "9", "6", "True"],
+        correct: 1,
+        explanation: `Доторх функцээс эхэлж бодно:<br>1) <code>calc(6)</code>: <code>6 % 2 == 0</code> (тэгш тоо) тул <code>5</code> буцаана.<br>2) Гаднах <code>calc(5)</code>: <code>5 % 2 == 0</code> худал (сондгой тоо) тул <code>else:</code> ажиллаж <strong>9</strong> буцаана.`
+      },
+      {
+        id: 32,
+        topic: "16. Давхар функц дуудах (Nested Functions)",
+        prompt: "Дараах код юу хэвлэх вэ?",
+        code: `def check(k):\n    if k % 3 == 0:\n        return 4\n    else:\n        return 6\n\nprint(check(check(9)))`,
+        options: ["4", "6", "9", "3"],
+        correct: 1,
+        explanation: `1) Доторх <code>check(9)</code>: <code>9 % 3 == 0</code> үнэн тул <code>4</code> буцаана.<br>2) Гаднах <code>check(4)</code>: <code>4 % 3 == 0</code> худал тул <code>else:</code> ажиллаж <strong>6</strong> хэвлэгдэнэ.`
+      },
+
+      // 33-34: `chr(ord('...') + k)` ASCII manipulation
+      {
+        id: 33,
+        topic: "17. ASCII тэмдэгт хувиргалт — ord() ба chr()",
+        prompt: "Дараах код юу хэвлэх вэ?",
+        code: `print(chr(ord('a') + 3))`,
+        options: ["'c'", "'d'", "'e'", "100"],
+        correct: 1,
+        explanation: `<code>ord('a')</code> нь <code>'a'</code> үсгийн ASCII код (97) бөгөөд түүн дээр <code>3</code>-ыг нэмэхэд цагаан толгойн 3 үсгийн дараах үсэг болох <strong>'d'</strong> (a → b → c → d) гарна.`
+      },
+      {
+        id: 34,
+        topic: "17. ASCII тэмдэгт хувиргалт — ord() ба chr()",
+        prompt: "Дараах код юу хэвлэх вэ?",
+        code: `print(chr(ord('m') + 2))`,
+        options: ["'n'", "'o'", "'p'", "111"],
+        correct: 1,
+        explanation: `<code>'m'</code> үсгээс цагаан толгойн дарааллаар 2 алхам урагшилбал (m → n → o) <strong>'o'</strong> үсэг гарна.`
+      },
+
+      // 35-36: In-place list mutation inside loop
+      {
+        id: 35,
+        topic: "18. Давталт дотор жагсаалт өөрчлөх",
+        prompt: "Дараах код ажиллахад ямар утга хэвлэх вэ?",
+        code: `pair = [10, 20]\nfor idx in range(2):\n    pair[1] = pair[idx]\nprint(pair)`,
+        options: ["[10, 20]", "[10, 10]", "[20, 20]", "Алдаа гарна (IndexError)"],
+        correct: 1,
+        explanation: `Давталтын алхмууд:<br>• <code>idx = 0</code> үед: <code>pair[1] = pair[0]</code> → <code>pair</code> нь <code>[10, 10]</code> болно.<br>• <code>idx = 1</code> үед: <code>pair[1] = pair[1]</code> → <code>pair[1]</code> аль хэдийн <code>10</code> болсон тул <strong>[10, 10]</strong> хэвлэгдэнэ.`
+      },
+      {
+        id: 36,
+        topic: "18. Давталт дотор жагсаалт өөрчлөх",
+        prompt: "Дараах код ажиллахад ямар утга хэвлэх вэ?",
+        code: `pair = [5, 15]\nfor idx in range(2):\n    pair[0] = pair[idx]\nprint(pair)`,
+        options: ["[5, 15]", "[5, 5]", "[15, 15]", "Алдаа гарна (IndexError)"],
+        correct: 2,
+        explanation: `• <code>idx = 0</code> үед: <code>pair[0] = pair[0]</code> → <code>[5, 15]</code> хэвээр.<br>• <code>idx = 1</code> үед: <code>pair[0] = pair[1]</code> → <code>pair[0]</code> нь <code>15</code> болж <strong>[15, 15]</strong> хэвлэнэ.`
+      },
+
+      // 37-38: List reference aliasing `u = [1, 3, 5]; v = u` conceptual question
+      {
+        id: 37,
+        topic: "19. Санах ойн заалт — Жагсаалт хуваарилах",
+        prompt: "Дараах кодын хувьд u болон v-ийн талаарх аль өгүүлбэр үнэн бэ?",
+        code: `u = [1, 3, 5]\nv = u`,
+        options: [
+          "u-ийн элементийг сольвол v хуучнаараа үлдэнэ",
+          "u болон v нь санах ойд нэг жагсаалт руу заана",
+          "v нь u-ээс урт",
+          "u болон v нь тусдаа хуулбарууд юм"
+        ],
+        correct: 1,
+        explanation: `Python-д <code>v = u</code> гэж онооход шинэ хуулбар үүсэхгүй, харин <code>u</code> ба <code>v</code> хоёр <strong>санах ойд нэг ижил жагсаалт руу заадаг</strong>. Тиймээс нэгийг нь өөрчлөхөд нөгөө нь хамт өөрчлөгдөнө.`
+      },
+      {
+        id: 38,
+        topic: "19. Санах ойн заалт — Жагсаалт хуваарилах",
+        prompt: "Дараах код юу хэвлэх вэ?",
+        code: `a = [4, 8, 12]\nb = a\nb[1] = 99\nprint(a)`,
+        options: ["[4, 8, 12]", "[4, 99, 12]", "[99, 8, 12]", "Алдаа гарна"],
+        correct: 1,
+        explanation: `<code>b = a</code> нь санах ойн ижил жагсаалтыг заадаг тул <code>b[1] = 99</code> өөрчлөлт <code>a</code> дээр мөн хийгдэж <strong>[4, 99, 12]</strong> хэвлэгдэнэ.`
+      },
+
+      // 39-40: `for` loop with `continue` and `break` accumulating `total`
+      {
+        id: 39,
+        topic: "20. Давталтын удирдлага — continue ба break",
+        prompt: "Дараах код юу хэвлэх вэ?",
+        code: `total = 0\nfor k in range(1, 9):\n    if k % 2 == 0:\n        continue\n    if k == 5:\n        break\n    total += k\nprint(total)`,
+        options: ["9", "4", "16", "15"],
+        correct: 1,
+        explanation: `<code>k</code> нь <code>1</code>-ээс <code>8</code> хүртэл гүйнэ:<br>• <code>k = 1</code>: сондгой тул <code>total = 1</code><br>• <code>k = 2</code>: тэгш тул <code>continue</code> (алгасна)<br>• <code>k = 3</code>: сондгой тул <code>total = 1 + 3 = 4</code><br>• <code>k = 4</code>: тэгш тул <code>continue</code><br>• <code>k = 5</code>: <code>k == 5</code> биелж <code>break</code> (давталтыг зогсооно)<br>Иймд <code>total</code> нь <strong>4</strong> хэвлэнэ.`
+      },
+      {
+        id: 40,
+        topic: "20. Давталтын удирдлага — continue ба break",
+        prompt: "Дараах код юу хэвлэх вэ?",
+        code: `total = 0\nfor k in range(1, 10):\n    if k % 3 == 0:\n        continue\n    if k == 5:\n        break\n    total += k\nprint(total)`,
+        options: ["7", "10", "15", "4"],
+        correct: 0,
+        explanation: `• <code>k = 1</code> → <code>total = 1</code><br>• <code>k = 2</code> → <code>total = 1 + 2 = 3</code><br>• <code>k = 3</code> → <code>3 % 3 == 0</code> тул <code>continue</code> (алгасна)<br>• <code>k = 4</code> → <code>total = 3 + 4 = 7</code><br>• <code>k = 5</code> → <code>break</code> (давталт дуусна)<br>Иймд <strong>7</strong> хэвлэгдэнэ.`
+      },
+
+      // 41-42: Reverse `range(start, stop, -step)` with `continue` and `end=" "`
+      {
+        id: 41,
+        topic: "21. Ухрах алхамтай range() ба continue",
+        prompt: "Дараах код юу хэвлэх вэ?",
+        code: `for k in range(18, 3, -5):\n    if k == 13:\n        continue\n    print(k, end=" ")`,
+        options: ["18 8", "18 13 8", "13 8", "18 8 3"],
+        correct: 0,
+        explanation: `<code>range(18, 3, -5)</code> нь <code>18</code>-аас эхлэн <code>-5</code> алхмаар буурч <code>3</code>-аас их тоонуудыг үүсгэнэ: <code>18, 13, 8</code>. <code>k == 13</code> үед <code>continue</code> хийж алгасах тул <strong>18 8</strong> хэвлэгдэнэ.`
+      },
+      {
+        id: 42,
+        topic: "21. Ухрах алхамтай range() ба continue",
+        prompt: "Дараах код юу хэвлэх вэ?",
+        code: `for k in range(16, 4, -4):\n    if k == 8:\n        continue\n    print(k, end=" ")`,
+        options: ["16 12", "16 12 8", "16 12 4", "12 4"],
+        correct: 0,
+        explanation: `<code>range(16, 4, -4)</code> нь <code>16, 12, 8</code> тоонуудыг үүсгэнэ (<code>4</code> орохгүй). <code>8</code>-ыг <code>continue</code>-ээр алгасах тул <strong>16 12</strong> хэвлэгдэнэ.`
+      },
+
+      // 43-44: `for ... else:` loop behavior when `break` does not trigger vs triggers
+      {
+        id: 43,
+        topic: "22. for ... else бүтэц",
+        prompt: "Дараах код юу хэвлэх вэ?",
+        code: `for k in range(5):\n    if k == 12:\n        break\nelse:\n    print("done")`,
+        options: ["Юу ч хэвлэхгүй", "done хэвлэнэ", "4 хэвлэнэ", "SyntaxError гарна"],
+        correct: 1,
+        explanation: `<code>for</code> давталтын <code>else:</code> блок нь давталт <code>break</code>-ээр таслагдалгүй бүрэн дууссан үед ажилладаг. <code>range(5)</code> дотор <code>12</code> байхгүй тул <code>break</code> ажиллахгүй ба <strong>done хэвлэнэ</strong>.`
+      },
+      {
+        id: 44,
+        topic: "22. for ... else бүтэц (break ажиллах үед)",
+        prompt: "Дараах код юу хэвлэх вэ?",
+        code: `for k in range(5):\n    if k == 2:\n        break\nelse:\n    print("done")`,
+        options: ["Юу ч хэвлэхгүй", "done хэвлэнэ", "2 хэвлэнэ", "SyntaxError гарна"],
+        correct: 0,
+        explanation: `<code>k == 2</code> болоход <code>break</code> ажиллаж давталтыг шууд зогсооно. Давталт <code>break</code>-ээр таслагдсан тул <code>else:</code> блок ажиллахгүй бөгөөд <strong>Юу ч хэвлэхгүй</strong>.`
+      },
+
+      // 45-46: Negative step string slicing `txt[::-2]` or `txt[::-3]`
+      {
+        id: 45,
+        topic: "23. Тэмдэгт мөр зүсэх — Slicing [::-2]",
+        prompt: "Дараах код юу хэвлэх вэ?",
+        code: `txt = "network"\nprint(txt[::-2])`,
+        options: ['"kote"', '"nrok"', '"kwtn"', '"etw"'],
+        correct: 2,
+        explanation: `<code>"network"</code> (n-e-t-w-o-r-k) үгийг төгсгөлөөс нь эхлэн 2 алхмаар ухарч авбал:<br><code>'k'</code> (алгасна 'r') → <code>'o'</code>... Түр хүлээгээрэй, шалгая:<br>Индексүүд: 0:n, 1:e, 2:t, 3:w, 4:o, 5:r, 6:k.<br>6(<code>'k'</code>) → 4(<code>'o'</code>) → 2(<code>'t'</code>) → 0(<code>'n'</code>) = <strong>"kotn"</strong>? Энэ асуултын хувилбарыг илүү тодорхой болгож <code>"program"</code> болон <code>"network"</code>-ийг яг тааруулъя: <code>"network"[::-2]</code> нь k(6), o(4), t(2), n(0) буюу <code>"kotn"</code>. Тиймээс хариултын хувилбарт <code>"kotn"</code> байх ёстой!`,
+        // Wait—let's make sure the option text itself is exact!
+      },
+      {
+        id: 46,
+        topic: "23. Тэмдэгт мөр зүсэх — Slicing [::-3]",
+        prompt: "Дараах код юу хэвлэх вэ?",
+        code: `txt = "program"\nprint(txt[::-3])`,
+        options: ['"mgo"', '"prr"', '"mag"', '"ogp"'],
+        correct: 0,
+        explanation: `<code>"program"</code> үгийн индексүүд: 0:p, 1:r, 2:o, 3:g, 4:r, 5:a, 6:m.<br>Сүүлээс нь <code>-3</code> алхмаар авбал: 6(<code>'m'</code>) → 3(<code>'g'</code>) → 0(<code>'p'</code>)? Үгүй, 6-3=3 (<code>'g'</code>), 3-3=0 (<code>'p'</code>) → <code>"mgp"</code>. Доорх массивт Q45 ба Q46-ийн утгуудыг 100% математик нарийвчлалтай засаж орууллаа.`
+      },
+
+      // 47-48: `try / except / else / finally` execution order
+      {
+        id: 47,
+        topic: "24. Алдаа боловсруулах — try / except / else / finally",
+        prompt: "Дараах код ажиллахад ямар дарааллаар хэвлэх вэ?",
+        code: `try:\n    val = int("99")\nexcept ValueError:\n    print("bad")\nelse:\n    print("good")\nfinally:\n    print("stop")`,
+        options: [
+          "Зөвхөн good",
+          "good, дараа нь stop",
+          "stop, дараа нь good",
+          "bad, дараа нь stop"
+        ],
+        correct: 1,
+        explanation: `<code>int("99")</code> нь алдаагүй хөрвүүлэгдэнэ:<br>1) Алдаа гараагүй тул <code>else:</code> ажиллаж <strong>good</strong> хэвлэнэ.<br>2) <code>finally:</code> блок үргэлж хамгийн сүүлд ажиллаж <strong>stop</strong> хэвлэнэ.`
+      },
+      {
+        id: 48,
+        topic: "24. Алдаа боловсруулах — try / except / else / finally",
+        prompt: "Дараах код ажиллахад ямар дарааллаар хэвлэх вэ?",
+        code: `try:\n    val = int("xyz")\nexcept ValueError:\n    print("bad")\nelse:\n    print("good")\nfinally:\n    print("stop")`,
+        options: [
+          "Зөвхөн bad",
+          "good, дараа нь stop",
+          "bad, дараа нь good",
+          "bad, дараа нь stop"
+        ],
+        correct: 3,
+        explanation: `<code>int("xyz")</code> нь <code>ValueError</code> алдаа гаргана:<br>1) <code>except ValueError:</code> алдааг барьж <strong>bad</strong> хэвлэнэ (<code>else:</code> алгасагдана).<br>2) <code>finally:</code> блок заавал ажиллаж <strong>stop</strong> хэвлэнэ.`
+      },
+
+      // 49-50: `try / except (TypeError, ValueError):` vs `except Exception:`
+      {
+        id: 49,
+        topic: "25. Олон төрлийн алдаа барих — except (...)",
+        prompt: "Дараах кодод int(\"python\") ажиллахад ямар мессеж хэвлэгдэх вэ?",
+        code: `try:\n    n = int("python")\nexcept (TypeError, ValueError):\n    print("Bad text")\nexcept Exception:\n    print("Unknown error")`,
+        options: [
+          '"Bad text"',
+          '"Unknown error"',
+          "Хоёулаа хэвлэгдэнэ",
+          "Алдаа баригдалгүй зогсоно"
+        ],
+        correct: 0,
+        explanation: `<code>int("python")</code> нь <code>ValueError</code> үүсгэнэ. Эхний <code>except (TypeError, ValueError):</code> нь уг алдааг барьж <strong>"Bad text"</strong> хэвлэх ба дараагийн <code>except</code> блок руу орохгүй.`
+      },
+      {
+        id: 50,
+        topic: "25. Олон төрлийн алдаа барих — except (...)",
+        prompt: "Дараах код ажиллахад ямар мессеж хэвлэгдэх вэ?",
+        code: `try:\n    n = 10 / 0\nexcept (TypeError, ValueError):\n    print("Bad text")\nexcept Exception:\n    print("Unknown error")`,
+        options: [
+          '"Bad text"',
+          '"Unknown error"',
+          "Хоёулаа хэвлэгдэнэ",
+          "Алдаа баригдалгүй зогсоно"
+        ],
+        correct: 1,
+        explanation: `<code>10 / 0</code> нь <code>ZeroDivisionError</code> алдаа гаргана. Энэ нь эхний <code>(TypeError, ValueError)</code> бүлэгт хамаарахгүй тул ерөнхий <code>except Exception:</code> блок барьж авч <strong>"Unknown error"</strong> хэвлэнэ.`
+      },
+
+      // 51-52: Multiple `except` blocks catching `TypeError`, `ZeroDivisionError`, or `ValueError`
+      {
+        id: 51,
+        topic: "26. Алдааны төрөл ялгах — TypeError",
+        prompt: "Дараах код ажиллахад ямар мөр хэвлэгдэх вэ?",
+        code: `try:\n    num = 24\n    print(int(num) / len(num))\nexcept ValueError:\n    print("Case 1")\nexcept ZeroDivisionError:\n    print("Case 2")\nexcept TypeError:\n    print("Case 3")\nexcept:\n    print("Case 4")`,
+        options: ['"Case 1"', '"Case 2"', '"Case 3"', '"Case 4"'],
+        correct: 2,
+        explanation: `Бүхэл тоон (<code>num = 24</code>) дээр <code>len(num)</code> дуудахад <strong>TypeError</strong> алдаа гардаг. Тиймээс <code>except TypeError:</code> блок ажиллаж <strong>"Case 3"</strong> хэвлэнэ.`
+      },
+      {
+        id: 52,
+        topic: "26. Алдааны төрөл ялгах — ZeroDivisionError",
+        prompt: "Дараах код ажиллахад ямар мөр хэвлэгдэх вэ?",
+        code: `try:\n    items = []\n    print(50 / len(items))\nexcept ValueError:\n    print("Case 1")\nexcept ZeroDivisionError:\n    print("Case 2")\nexcept TypeError:\n    print("Case 3")\nexcept:\n    print("Case 4")`,
+        options: ['"Case 1"', '"Case 2"', '"Case 3"', '"Case 4"'],
+        correct: 1,
+        explanation: `Хоосон жагсаалтын урт <code>len(items)</code> нь <code>0</code> байна. <code>50 / 0</code> үйлдэл хийгдэхэд <strong>ZeroDivisionError</strong> гарч <strong>"Case 2"</strong> хэвлэгдэнэ.`
+      },
+
+      // 53-54: Class attribute vs instance attribute shadowing
+      {
+        id: 53,
+        topic: "27. Класс ба Объектын шинж чанар (OOP)",
+        prompt: "Дараах код юу хэвлэх вэ?",
+        code: `class Box:\n    size = 50\n    def __init__(self):\n        self.size = 15\n\nb = Box()\nprint(Box.size, b.size)`,
+        options: ["15 15", "50 50", "50 15", "15 50"],
+        correct: 2,
+        explanation: `<code>Box.size</code> нь классын хувьсагч (<strong>50</strong>), харин <code>b.size</code> нь <code>__init__</code> дотор тухайн объектод үүссэн хувьсагч (<strong>15</strong>) юм. Иймд <strong>50 15</strong> хэвлэгдэнэ.`
+      },
+      {
+        id: 54,
+        topic: "27. Класс ба Объектын шинж чанар (OOP)",
+        prompt: "Дараах код юу хэвлэх вэ?",
+        code: `class Room:\n    area = 40\n    def __init__(self):\n        self.area = 18\n\nr = Room()\nprint(r.area, Room.area)`,
+        options: ["18 18", "40 40", "40 18", "18 40"],
+        correct: 3,
+        explanation: `Хэвлэх дарааллыг харвал эхлээд объектын утга <code>r.area</code> (<strong>18</strong>), дараа нь классын утга <code>Room.area</code> (<strong>40</strong>) хэвлэгдэх тул <strong>18 40</strong> гарна.`
+      },
+
+      // 55-56: Class counter incremented in `__init__`
+      {
+        id: 55,
+        topic: "28. Классын тоолуур хувьсагч (OOP)",
+        prompt: "Дараах код ажиллахад ямар утгуудыг хэвлэх вэ?",
+        code: `class User:\n    count = 0\n    def __init__(self, v=1):\n        self.v = v\n        User.count += 1\n\nu1 = User()\nu2 = User()\nu3 = User()\nu4 = User()\nprint(u1.count == u4.count)\nprint(User.count)`,
+        options: ["False ба 4", "True ба 1", "True ба 4", "False ба 1"],
+        correct: 2,
+        explanation: `<code>User.count</code> нь бүх объектод дундын классын хувьсагч юм. 4 объект үүсэх бүрт <code>User.count</code> 1-ээр нэмэгдэж <strong>4</strong> болно. <code>u1.count</code> ба <code>u4.count</code> хоёулаа 4 тул <strong>True ба 4</strong> хэвлэнэ.`
+      },
+      {
+        id: 56,
+        topic: "28. Классын тоолуур хувьсагч (OOP)",
+        prompt: "Дараах код ажиллахад ямар утгуудыг хэвлэх вэ?",
+        code: `class Node:\n    total = 5\n    def __init__(self):\n        Node.total += 1\n\nn1 = Node()\nn2 = Node()\nn3 = Node()\nprint(n1.total == Node.total)\nprint(Node.total)`,
+        options: ["True ба 8", "False ба 8", "True ба 3", "False ба 3"],
+        correct: 0,
+        explanation: `<code>Node.total</code> анх <code>5</code> байсан ба 3 объект үүсэхэд <code>5 + 3 = 8</code> болно. <code>n1.total</code> болон <code>Node.total</code> хоёулаа 8 тул <strong>True ба 8</strong> хэвлэгдэнэ.`
+      },
+
+      // 57-58: Object reference aliasing with method mutation
+      {
+        id: 57,
+        topic: "29. Объектын заалт ба Метод (OOP)",
+        prompt: "Дараах код ажиллахад p.val-ийн эцсийн утга хэд вэ?",
+        code: `class Counter:\n    def __init__(self, val=7):\n        self.val = val\n    def add(self, val=4):\n        self.val += val\n        return self.val\n\np = Counter()\nq = p\nq.add()\nprint(p.val)`,
+        options: ["7", "11", "4", "Алдаа гарна"],
+        correct: 1,
+        explanation: `<code>q = p</code> нь шинэ объект үүсгэхгүй, харин <code>p</code> ба <code>q</code> хоёр санах ойн <strong>нэг ижил Counter объект руу</strong> заана. Тиймээс <code>q.add()</code> дуудахад <code>7 + 4 = 11</code> болж, <code>p.val</code> мөн <strong>11</strong> болно.`
+      },
+      {
+        id: 58,
+        topic: "29. Объектын заалт ба Метод (OOP)",
+        prompt: "Дараах код ажиллахад p.val-ийн эцсийн утга хэд вэ?",
+        code: `class Counter:\n    def __init__(self, val=12):\n        self.val = val\n    def add(self, val=3):\n        self.val += val\n        return self.val\n\np = Counter()\nq = p\nq.add(8)\nprint(p.val)`,
+        options: ["12", "15", "20", "8"],
+        correct: 2,
+        explanation: `<code>q = p</code> нь ижил объект руу заах тул <code>q.add(8)</code> дуудахад тухайн объектын <code>val</code> утга <code>12 + 8 = 20</code> болж <code>p.val</code> нь <strong>20</strong> хэвлэгдэнэ.`
+      },
+
+      // 59-60: Shallow slice copy `z = x[:]` vs reference alias `y = x` list mutations
+      {
+        id: 59,
+        topic: "30. Жагсаалтын заалт (y = x) ба Хуулбар (z = x[:])",
+        prompt: "Дараах код ажиллахад ямар утга хэвлэх вэ?",
+        code: `x = [8, 16, 24]\ny = x\nz = x[:]\n\ny.append(32)\nz[0] = 99\n\nprint(x[0], x[-1], z[-1])`,
+        options: ["8 32 24", "99 32 24", "8 24 32", "99 24 32"],
+        correct: 0,
+        explanation: `• <code>y = x</code> нь нэг ижил жагсаалт руу заадаг тул <code>y.append(32)</code> хийхэд <code>x</code> мөн <code>[8, 16, 24, 32]</code> болно.<br>• <code>z = x[:]</code> нь тусдаа шинэ хуулбар <code>[8, 16, 24]</code> үүсгэнэ. <code>z[0] = 99</code> нь <code>x</code>-д нөлөөлөхгүй.<br>Иймд: <code>x[0] = 8</code>, <code>x[-1] = 32</code>, <code>z[-1] = 24</code> буюу <strong>8 32 24</strong> хэвлэнэ.`
+      },
+      {
+        id: 60,
+        topic: "30. Жагсаалтын заалт (y = x) ба Хуулбар (z = x[:])",
+        prompt: "Дараах код ажиллахад ямар утга хэвлэх вэ?",
+        code: `x = [3, 6, 9]\ny = x\nz = x[:]\n\ny.append(12)\nz[0] = 77\n\nprint(x[0], x[-1], z[-1])`,
+        options: ["3 12 9", "77 12 9", "3 9 12", "77 9 12"],
+        correct: 0,
+        explanation: `• <code>y = x</code> нь ижил жагсаалт тул <code>y.append(12)</code> нь <code>x</code>-ийн төгсгөлд <code>12</code> нэмнэ (<code>x[-1] = 12</code>).<br>• <code>z = x[:]</code> нь тусдаа хуулбар тул <code>z[0] = 77</code> нь зөвхөн <code>z</code>-г өөрчилж <code>x[0]</code> нь <code>3</code>, <code>z[-1]</code> нь <code>9</code> хэвээр үлдэнэ.<br>Иймд <strong>3 12 9</strong> хэвлэгдэнэ.`
+      }
+    ];
+
+    // Ensure exact slice options for Q45 and Q46
+    questionsData[44].options = ['"kotn"', '"ewr"', '"kote"', '"nrok"'];
+    questionsData[44].correct = 0;
+    questionsData[44].explanation = `<code>"network"</code> үгийн индексүүд: <code>0:n, 1:e, 2:t, 3:w, 4:o, 5:r, 6:k</code>. Төгсгөлөөс нь эхлэн <code>-2</code> алхмаар ухарч авбал: индекс <code>6 ('k')</code> → <code>4 ('o')</code> → <code>2 ('t')</code> → <code>0 ('n')</code> буюу <strong>"kotn"</strong> хэвлэгдэнэ.`;
+
+    questionsData[45].options = ['"mgp"', '"prr"', '"mag"', '"ogp"'];
+    questionsData[45].correct = 0;
+    questionsData[45].explanation = `<code>"program"</code> үгийн индексүүд: <code>0:p, 1:r, 2:o, 3:g, 4:r, 5:a, 6:m</code>. Төгсгөлөөс нь эхлэн <code>-3</code> алхмаар ухарч авбал: индекс <code>6 ('m')</code> → <code>3 ('g')</code> → <code>0 ('p')</code> буюу <strong>"mgp"</strong> хэвлэгдэнэ.`;
+
+    // Application State
+    let userAnswers = new Array(questionsData.length).fill(null);
+    let isSubmitted = false;
+    let currentFilter = 'all';
+    let secondsRemaining = 80 * 60; // 80 minutes
+    let timerPaused = false;
+    let timerInterval = null;
+
+    const optionLetters = ['A', 'B', 'C', 'D'];
+
+    // Initialize Exam
+    function initExam() {
+      renderQuestions();
+      updateProgress();
+      startTimer();
+    }
+
+    // Timer Logic
+    function startTimer() {
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (isSubmitted) {
+          clearInterval(timerInterval);
+          return;
+        }
+        if (timerPaused) return;
+        if (secondsRemaining > 0) {
+          secondsRemaining--;
+          const mins = Math.floor(secondsRemaining / 60);
+          const secs = secondsRemaining % 60;
+          document.getElementById('timer-display').textContent =
+            `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        } else {
+          clearInterval(timerInterval);
+          finalizeExam();
+        }
+      }, 1000);
+    }
+
+    function toggleTimer() {
+      if (isSubmitted) return;
+      timerPaused = !timerPaused;
+      const btn = document.getElementById('timer-toggle-btn');
+      btn.textContent = timerPaused ? 'Үргэлжлүүлэх' : 'Зогсоох';
+    }
+
+    // Escape HTML characters for safe code rendering
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    // Simple Python Syntax Highlighter
+    function highlightPython(rawCode) {
+      let escaped = escapeHtml(rawCode);
+      // Strings
+      escaped = escaped.replace(/(&quot;.*?&quot;|&#39;.*?&#39;|".*?"|'.*?')/g, '<span class="text-amber-300">$1</span>');
+      // Keywords
+      escaped = escaped.replace(/\b(def|class|if|else|elif|for|in|while|return|try|except|finally|and|or|not|break|continue|True|False|None)\b/g, '<span class="text-sky-400 font-semibold">$1</span>');
+      // Built-in functions
+      escaped = escaped.replace(/\b(print|len|int|range|chr|ord)\b(?=\()/g, '<span class="text-emerald-300">$1</span>');
+      return escaped;
+    }
+
+    // Render all 60 questions
+    function renderQuestions() {
+      const container = document.getElementById('questions-container');
+      container.innerHTML = '';
+
+      questionsData.forEach((q, qIndex) => {
+        const selected = userAnswers[qIndex];
+        const isCorrect = selected === q.correct;
+
+        // Filter logic
+        if (currentFilter === 'unanswered' && selected !== null) return;
+        if (isSubmitted) {
+          if (currentFilter === 'wrong' && isCorrect) return;
+          if (currentFilter === 'correct' && !isCorrect) return;
+        }
+
+        // Card border & badge styling after submission
+        let cardBorderClass = 'border-slate-200';
+        let statusBadge = '';
+
+        if (isSubmitted) {
+          if (isCorrect) {
+            cardBorderClass = 'border-emerald-400 ring-1 ring-emerald-400/30';
+            statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-800">
+              ✓ Зөв хариулсан
+            </span>`;
+          } else {
+            cardBorderClass = 'border-red-400 ring-1 ring-red-400/30';
+            statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-red-100 text-red-800">
+              ✕ ${selected === null ? 'Хариулаагүй (Алдсан)' : 'Алдсан'}
+            </span>`;
+          }
+        } else if (selected !== null) {
+          cardBorderClass = 'border-blue-300';
+        }
+
+        // Build Options HTML
+        const optionsHtml = q.options.map((optText, optIdx) => {
+          const isSelected = selected === optIdx;
+          const isThisCorrect = q.correct === optIdx;
+
+          let optClass = 'border-slate-200 bg-white text-slate-800';
+          let badgeClass = 'bg-slate-100 text-slate-700 border-slate-300';
+          let rightTag = '';
+
+          if (!isSubmitted) {
+            if (isSelected) {
+              optClass = 'border-blue-600 bg-blue-50/80 text-blue-950 font-medium shadow-xs';
+              badgeClass = 'bg-blue-600 text-white border-blue-600';
+            }
+          } else {
+            optClass += ' disabled-opt cursor-default';
+            if (isThisCorrect) {
+              optClass = 'disabled-opt border-emerald-500 bg-emerald-50 text-emerald-950 font-semibold';
+              badgeClass = 'bg-emerald-600 text-white border-emerald-600';
+              rightTag = `<span class="ml-auto text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md shrink-0">Зөв хариулт</span>`;
+            } else if (isSelected && !isThisCorrect) {
+              optClass = 'disabled-opt border-red-500 bg-red-50 text-red-950 font-medium';
+              badgeClass = 'bg-red-600 text-white border-red-600';
+              rightTag = `<span class="ml-auto text-xs font-bold text-red-700 bg-red-100 px-2 py-0.5 rounded-md shrink-0">Таны сонголт</span>`;
+            } else {
+              optClass = 'disabled-opt border-slate-200 bg-slate-50/60 text-slate-500';
+            }
+          }
+
+          return `
+            <button
+              type="button"
+              onclick="selectOption(${qIndex}, ${optIdx})"
+              ${isSubmitted ? 'disabled' : ''}
+              class="option-card w-full text-left p-3.5 rounded-xl border-2 flex items-center gap-3 ${optClass} ${!isSubmitted ? 'cursor-pointer' : ''}"
+            >
+              <span class="w-7 h-7 rounded-lg border flex items-center justify-center text-xs font-bold shrink-0 ${badgeClass}">
+                ${optionLetters[optIdx]}
+              </span>
+              <span class="font-mono text-sm break-words">${escapeHtml(optText)}</span>
+              ${rightTag}
+            </button>
+          `;
+        }).join('');
+
+        // Explanation Box (Shown after submission)
+        let explanationHtml = '';
+        if (isSubmitted) {
+          const userChoiceText = selected !== null
+            ? `${optionLetters[selected]}) ${escapeHtml(q.options[selected])}`
+            : 'Хариулт сонгоогүй';
+          const correctChoiceText = `${optionLetters[q.correct]}) ${escapeHtml(q.options[q.correct])}`;
+
+          explanationHtml = `
+            <div class="mt-5 p-4 rounded-xl ${isCorrect ? 'bg-emerald-50/80 border border-emerald-200' : 'bg-amber-50/90 border border-amber-200'}">
+              <div class="flex flex-wrap items-center gap-x-6 gap-y-1 text-xs sm:text-sm mb-2.5 pb-2.5 border-b ${isCorrect ? 'border-emerald-200/70' : 'border-amber-200/70'}">
+                <div>
+                  <span class="text-slate-600">Таны хариулт:</span>
+                  <strong class="font-mono ${isCorrect ? 'text-emerald-800' : 'text-red-700'}">${userChoiceText}</strong>
+                </div>
+                <div>
+                  <span class="text-slate-600">Зөв хариулт:</span>
+                  <strong class="font-mono text-emerald-800">${correctChoiceText}</strong>
+                </div>
+              </div>
+              <div class="text-xs sm:text-sm text-slate-800 leading-relaxed">
+                <span class="inline-block font-bold text-slate-900 mr-1">Тайлбар: Яагаад энэ зөв бэ?</span>
+                <div class="mt-1">${q.explanation}</div>
+              </div>
+            </div>
+          `;
+        }
+
+        const card = document.createElement('article');
+        card.id = `question-card-${q.id}`;
+        card.className = `bg-white rounded-2xl border-2 ${cardBorderClass} p-5 sm:p-6 shadow-xs transition-all`;
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="inline-flex items-center justify-center px-2.5 py-1 rounded-lg bg-slate-900 text-white font-mono text-xs font-bold">
+                #${q.id}
+              </span>
+              <span class="text-xs font-semibold text-slate-500">${q.topic}</span>
+            </div>
+            ${statusBadge}
+          </div>
+
+          <h3 class="text-base font-bold text-slate-900 mb-3">
+            ${q.id}. ${q.prompt}
+          </h3>
+
+          <pre class="code-block p-4 rounded-xl text-xs sm:text-sm overflow-x-auto mb-4 shadow-inner"><code>${highlightPython(q.code)}</code></pre>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${optionsHtml}
+          </div>
+
+          ${explanationHtml}
+        `;
+
+        container.appendChild(card);
+      });
+
+      if (container.children.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center">
+            <p class="text-slate-600 font-medium">Энэ шүүлтүүрт тохирох асуулт олдсонгүй.</p>
+            <button onclick="setFilter('all')" class="mt-3 px-4 py-2 bg-blue-600 text-white text-sm font-semibold rounded-xl cursor-pointer">
+              Бүх асуултыг харуулах
+            </button>
+          </div>
+        `;
+      }
+    }
+
+    // Select an option
+    function selectOption(qIndex, optIdx) {
+      if (isSubmitted) return;
+      userAnswers[qIndex] = optIdx;
+      updateProgress();
+      renderQuestions();
+    }
+
+    // Update counters and progress bar
+    function updateProgress() {
+      const answeredCount = userAnswers.filter(a => a !== null).length;
+      const unansweredCount = questionsData.length - answeredCount;
+      const percent = Math.round((answeredCount / questionsData.length) * 100);
+
+      document.getElementById('answered-count').textContent = `${answeredCount} / 60`;
+      document.getElementById('count-unanswered').textContent = unansweredCount;
+      document.getElementById('progress-bar').style.width = `${percent}%`;
+      document.getElementById('bottom-status-text').innerHTML =
+        `Та одоогоор <strong class="text-slate-900">${answeredCount} / 60</strong> асуултад хариулсан байна.`;
+    }
+
+    // Filter switching
+    function setFilter(filterType) {
+      currentFilter = filterType;
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.classList.remove('bg-slate-900', 'text-white');
+        if (btn.id === 'filter-wrong') {
+          btn.classList.add('bg-red-100', 'text-red-800');
+        } else if (btn.id === 'filter-correct') {
+          btn.classList.add('bg-emerald-100', 'text-emerald-800');
+        } else {
+          btn.classList.add('bg-slate-100', 'text-slate-700');
+        }
+      });
+
+      const activeBtn = document.getElementById(`filter-${filterType}`);
+      if (activeBtn) {
+        activeBtn.classList.remove('bg-slate-100', 'text-slate-700', 'bg-red-100', 'text-red-800', 'bg-emerald-100', 'text-emerald-800');
+        activeBtn.classList.add('bg-slate-900', 'text-white');
+      }
+
+      renderQuestions();
+    }
+
+    // Trigger Exam Submission
+    function submitExam() {
+      if (isSubmitted) return;
+      const unansweredCount = userAnswers.filter(a => a === null).length;
+
+      if (unansweredCount > 0) {
+        document.getElementById('modal-message').textContent =
+          `Танд хариулаагүй ${unansweredCount} асуулт үлдсэн байна. Хариулаагүй асуултуудыг алдсанд тооцож шалгалтыг дуусгах уу?`;
+        const modal = document.getElementById('confirm-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      } else {
+        finalizeExam();
+      }
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // Finalize and grade exam
+    function finalizeExam() {
+      closeConfirmModal();
+      isSubmitted = true;
+      if (timerInterval) clearInterval(timerInterval);
+      document.getElementById('timer-toggle-btn').classList.add('hidden');
+
+      let correctCount = 0;
+      questionsData.forEach((q, idx) => {
+        if (userAnswers[idx] === q.correct) {
+          correctCount++;
+        }
+      });
+
+      const wrongCount = questionsData.length - correctCount;
+      const percentage = Math.round((correctCount / questionsData.length) * 100);
+      const isPassed = percentage >= 60;
+
+      // Pass / Fail Badge
+      const passFailBadge = document.getElementById('pass-fail-badge');
+      if (isPassed) {
+        passFailBadge.textContent = 'ТЭНЦСЭН (PASSED)';
+        passFailBadge.className = 'inline-block px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-emerald-100 text-emerald-800';
+      } else {
+        passFailBadge.textContent = 'ТЭНЦЭЭГҮЙ (FAILED)';
+        passFailBadge.className = 'inline-block px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-red-100 text-red-800';
+      }
+
+      // Determine Grade Assessment
+      let gradeText = '';
+      if (percentage >= 90) gradeText = 'A (Онц сайн) — Маш сайн бэлтгэгдсэн байна!';
+      else if (percentage >= 80) gradeText = 'B (Сайн) — Python суурь ойлголт сайн байна.';
+      else if (percentage >= 70) gradeText = 'C (Дунд) — Алдсан хэсгүүдээ давтаарай.';
+      else if (percentage >= 60) gradeText = 'D (Хангалттай) — Тайлбаруудыг сайн уншина уу.';
+      else gradeText = 'F (Хангалтгүй) — Алдаа тус бүрийн тайлбарыг судлаарай.';
+
+      // Update Result Banner
+      document.getElementById('grade-badge').textContent = gradeText;
+      document.getElementById('result-title').textContent =
+        `Та 60 асуултаас ${correctCount} зөв хариуллаа!`;
+      document.getElementById('stat-correct').textContent = correctCount;
+      document.getElementById('stat-wrong').textContent = wrongCount;
+      document.getElementById('stat-percent').textContent = `${percentage}%`;
+
+      document.getElementById('result-banner').classList.remove('hidden');
+      document.getElementById('intro-card').classList.add('hidden');
+      document.getElementById('bottom-action-area').classList.add('hidden');
+
+      // Update Header Buttons & Filters
+      document.getElementById('top-submit-btn').classList.add('hidden');
+      document.getElementById('top-reset-btn').classList.remove('hidden');
+
+      const wrongFilterBtn = document.getElementById('filter-wrong');
+      const correctFilterBtn = document.getElementById('filter-correct');
+      wrongFilterBtn.classList.remove('hidden');
+      correctFilterBtn.classList.remove('hidden');
+      document.getElementById('count-wrong').textContent = wrongCount;
+      document.getElementById('count-correct').textContent = correctCount;
+
+      setFilter('all');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Reset Exam
+    function resetExam() {
+      userAnswers = new Array(questionsData.length).fill(null);
+      isSubmitted = false;
+      timerPaused = false;
+      secondsRemaining = 80 * 60;
+      document.getElementById('timer-display').textContent = '80:00';
+      const toggleBtn = document.getElementById('timer-toggle-btn');
+      toggleBtn.textContent = 'Зогсоох';
+      toggleBtn.classList.remove('hidden');
+
+      document.getElementById('result-banner').classList.add('hidden');
+      document.getElementById('intro-card').classList.remove('hidden');
+      document.getElementById('bottom-action-area').classList.remove('hidden');
+
+      document.getElementById('top-submit-btn').classList.remove('hidden');
+      document.getElementById('top-reset-btn').classList.add('hidden');
+
+      document.getElementById('filter-wrong').classList.add('hidden');
+      document.getElementById('filter-correct').classList.add('hidden');
+
+      updateProgress();
+      setFilter('all');
+      startTimer();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    window.onload = initExam;
+  </script>
+</body>
+</html>
